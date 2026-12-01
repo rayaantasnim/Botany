@@ -3,39 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>15-Chapter Botanical Species Monograph — Flora Archive | Plantipedia v3.2</title>
+    <title>15-Chapter Botanical Species Monograph — Flora Archive | Plantipedia v4.3</title>
     <meta
       name="description"
-      content="Read Plantipedia Version 3.2 deeply curated 15-chapter botanical monographs across 50 documented species paired with a live Global Botanical Server uplink federating 6 scientific databases across 1,600,000+ (1.6M+) worldwide vascular plants and tree species, bilingual (EN / বাংলা) telemetry, dynamic taxonomic lineage, and print-ready field sheets."
+      content="Read Plantipedia Version 4.3 deeply curated 15-chapter botanical monographs across 50 documented species paired with a live Global Botanical Server uplink federating 6 scientific databases across 1,600,000+ worldwide vascular plants, printable field QR plaques, and bilingual EN / বাংলা telemetry."
     />
     <meta
       name="keywords"
-      content="botanical monograph, 15 botanical chapters, plant anatomy, Linnaean classification, cultivation telemetry, ethnobotany, Plantipedia, bilingual EN বাংলা"
+      content="botanical monograph, 15 botanical chapters, plant anatomy, Linnaean classification, cultivation telemetry, ethnobotany, printable QR plaque, Plantipedia v4.3, bilingual EN বাংলা"
     />
     <meta name="author" content="Jalees Habib, Rayaan Tasnim" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#04140c" />
-    <link rel="canonical" href="./" />
+    <link rel="canonical" href="https://plantipedia.rayaantasnim.workers.dev/plant/" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Plantipedia" />
-    <meta property="og:title" content="15-Chapter Botanical Species Monograph — Flora Archive | Plantipedia v3.2" />
+    <meta property="og:title" content="15-Chapter Botanical Species Monograph — Flora Archive | Plantipedia v4.3" />
     <meta
       property="og:description"
-      content="Deeply curated 15-chapter botanical monograph with specimen plate, bilingual EN / বাংলা telemetry, dynamic taxonomic lineage, and print-ready field sheets."
+      content="Deeply curated 15-chapter botanical monograph with specimen plate, bilingual EN / বাংলা telemetry, dynamic taxonomic lineage, printable field QR plaque, and print-ready field sheets."
     />
-    <meta property="og:url" content="./" />
+    <meta property="og:url" content="https://plantipedia.rayaantasnim.workers.dev/plant/" />
     <meta
       property="og:image"
       content="https://inaturalist-open-data.s3.amazonaws.com/photos/610917863/original.jpg"
     />
     <meta property="og:image:alt" content="Plantipedia Botanical Species Monograph Plate" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="15-Chapter Botanical Species Monograph — Flora Archive | Plantipedia v3.2" />
+    <meta name="twitter:title" content="15-Chapter Botanical Species Monograph — Flora Archive | Plantipedia v4.3" />
     <meta
       name="twitter:description"
-      content="Deeply curated 15-chapter botanical monograph with specimen plate, interactive glossary, bilingual telemetry, and print-ready field sheets."
+      content="Deeply curated 15-chapter botanical monograph with specimen plate, interactive glossary, bilingual telemetry, and printable field QR plaque."
     />
-    <meta name="twitter:url" content="./" />
+    <meta name="twitter:url" content="https://plantipedia.rayaantasnim.workers.dev/plant/" />
     <meta
       name="twitter:image"
       content="https://inaturalist-open-data.s3.amazonaws.com/photos/607279104/original.jpg"
@@ -47,12 +47,14 @@
         "@graph": [
           {
             "@type": ["ScholarlyArticle", "Article"],
-            "@id": "./#article",
-            "headline": "15-Chapter Botanical Species Monograph — Flora Archive | Plantipedia v3.2",
-            "version": "3.2",
-            "description": "Deeply curated 15-chapter botanical monograph on Plantipedia Version 3.2 with bilingual (EN / বাংলা) telemetry, dynamic taxonomic lineage, and print-ready field sheets.",
-            "url": "./",
-            "mainEntityOfPage": "./",
+            "@id": "https://plantipedia.rayaantasnim.workers.dev/plant/#article",
+            "headline": "15-Chapter Botanical Species Monograph — Flora Archive | Plantipedia v4.3",
+            "version": "4.3",
+            "description": "Deeply curated 15-chapter botanical monograph on Plantipedia Version 4.3 with bilingual (EN / বাংলা) telemetry, dynamic taxonomic lineage, printable field QR plaque, and print-ready field sheets.",
+            "url": "https://plantipedia.rayaantasnim.workers.dev/plant/",
+            "mainEntityOfPage": "https://plantipedia.rayaantasnim.workers.dev/plant/",
+            "mainEntity": { "@id": "https://plantipedia.rayaantasnim.workers.dev/plant/#taxon" },
+            "about": { "@id": "https://plantipedia.rayaantasnim.workers.dev/plant/#taxon" },
             "author": [
               { "@type": "Person", "name": "Jalees Habib" },
               { "@type": "Person", "name": "Rayaan Tasnim" }
@@ -60,10 +62,19 @@
           },
           {
             "@type": "Taxon",
-            "@id": "./#taxon",
+            "@id": "https://plantipedia.rayaantasnim.workers.dev/plant/#taxon",
             "name": "Botanical Species Monograph",
             "taxonRank": "Species",
-            "url": "./"
+            "url": "https://plantipedia.rayaantasnim.workers.dev/plant/"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://plantipedia.rayaantasnim.workers.dev/plant/#breadcrumb",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://plantipedia.rayaantasnim.workers.dev/" },
+              { "@type": "ListItem", "position": 2, "name": "Available Species", "item": "https://plantipedia.rayaantasnim.workers.dev/species/" },
+              { "@type": "ListItem", "position": 3, "name": "Botanical Monograph", "item": "https://plantipedia.rayaantasnim.workers.dev/plant/" }
+            ]
           }
         ]
       }

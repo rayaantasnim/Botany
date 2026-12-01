@@ -8,7 +8,7 @@
 
 import { buildImageElement, createEl, createSearchIconSvg } from "../utils/templates.js";
 import { resolveRootPath } from "../../core/bootstrap/router.js";
-import { applyPageSeo } from "../utils/seo.js";
+import { applyQrStudioSeo } from "../utils/seo.js";
 import { fetchDataset, fetchSpeciesMonograph } from "../../engines/global-server/api.js";
 import {
   fetchFromGlobalBotanicalServer,
@@ -84,14 +84,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   if (!mountEl) return;
 
   try {
-    applyPageSeo({
-      title: "Garden QR Tag Studio — Waterproof Botanical Nameplates | Plantipedia v3.2",
-      description:
-        "Design and print waterproof SVG/PNG botanical QR plaques and A4 batch sheets for Plantipedia's 50 curated 15-chapter monographs and 1,600,000+ Global Botanical Server taxa.",
-      canonicalFile: "qr-studio/",
-      ogImage: "https://inaturalist-open-data.s3.amazonaws.com/photos/605472344/original.jpg",
-      twitterImage: "https://static.inaturalist.org/photos/64585749/large.jpeg",
-    });
+    applyQrStudioSeo();
   } catch {
     // Non-blocking SEO update
   }

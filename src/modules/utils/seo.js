@@ -1,7 +1,7 @@
 /**
  * Dynamic Document Head & Structured Schema.org JSON-LD Hydration Engine
  * Updates title, meta tags, canonical URL, OpenGraph, Twitter Cards, and Schema.org JSON-LD
- * across all Clean-URL folder routes (/, /species/, /plant/, /taxonomy/, /seasons/, /compare/, & 404).
+ * across all Clean-URL folder routes (/, /species/, /plant/, /plant/live/, /taxonomy/, /seasons/, /compare/, /qr-studio/, & 404).
  */
 
 const DEFAULT_OG_IMAGE =
@@ -655,6 +655,69 @@ export function applyCompareSeo({ pageData, leftPlant, rightPlant }) {
   });
 }
 
+export function applyQrStudioSeo({ specimen = null } = {}) {
+  const homeUrl = resolveCanonicalPageUrl("");
+  const studioUrl = resolveCanonicalPageUrl("qr-studio/");
+  const spName = specimen?.commonName ? `${specimen.commonName} (${specimen.scientificName || ""})` : "";
+  const title = spName
+    ? `${specimen.commonName} QR Plaque — Garden QR Tag Studio | Plantipedia v4.3`
+    : "Garden QR Tag Studio — Waterproof Botanical Nameplates | Plantipedia v4.3";
+  const description = spName
+    ? `Generate a waterproof scannable QR nameplate, vector SVG, high-resolution 3× PNG, or A4 batch print sheet for ${spName} on Plantipedia.`
+    : "Design and print waterproof botanical QR plaques, vector SVG nameplates, high-res PNG cards, and cut-line-guided A4 batch sheets linked to Plantipedia's 50 curated monographs and 1,600,000+ Global Botanical Server taxa.";
+
+  applyPageSeo({
+    title,
+    description,
+    keywords:
+      "Garden QR Tag Studio, botanical nameplate generator, plant QR plaques, Plantipedia v4.3, herbarium signage, A4 batch print, SVG QR tag, waterproof garden label",
+    canonicalFile: "qr-studio/",
+    ogImage: "https://static.inaturalist.org/photos/10534833/large.jpeg",
+    ogImageAlt: "Conservatory botanical signage specimen for Garden QR Tag Studio",
+    twitterImage: "https://inaturalist-open-data.s3.amazonaws.com/photos/224058295/large.jpeg",
+    twitterImageAlt: "Nursery botanical propagation flora preview for Garden QR Tag Studio",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "@id": `${studioUrl}#app`,
+          name: "Plantipedia Garden QR Tag Studio",
+          softwareVersion: "4.3",
+          version: "4.3",
+          url: studioUrl,
+          mainEntityOfPage: studioUrl,
+          applicationCategory: "EducationalApplication",
+          operatingSystem: "Any",
+          browserRequirements: "Requires modern ES6+ web browser",
+          description,
+          offers: {
+            "@type": "Offer",
+            price: "0",
+            priceCurrency: "USD",
+          },
+          author: AUTHOR_ENTITIES,
+          publisher: getPublisherOrg(homeUrl),
+          isPartOf: { "@id": `${homeUrl}#website` },
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": `${studioUrl}#breadcrumb`,
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: homeUrl },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Garden QR Tag Studio",
+              item: studioUrl,
+            },
+          ],
+        },
+      ],
+    },
+  });
+}
+
 export function applyPlantMonographSeo(plant) {
   if (!plant || typeof plant !== "object") return;
 
@@ -693,7 +756,9 @@ export function applyPlantMonographSeo(plant) {
   const twitterImgUrl =
     (Array.isArray(plant.sections)
       ? plant.sections.flatMap((s) => s.images || []).find((im) => im?.url && im.url !== heroImgUrl)?.url
-      : null) || DEFAULT_TWITTER_IMAGE;
+      : null) ||
+    heroImgUrl ||
+    DEFAULT_TWITTER_IMAGE;
 
   document.title = seoTitle;
   setCanonicalHref(pageUrl);
@@ -741,6 +806,33 @@ export function applyPlantMonographSeo(plant) {
     ),
   );
 
+  const genusName = ov.genus || (plant.scientificName || "").split(" ")[0] || "";
+  const familyName = ov.family || "";
+  const computedParentTaxon =
+    plant.schemaOrg?.parentTaxon ||
+    (genusName
+      ? {
+          "@type": "Taxon",
+          name: genusName,
+          taxonRank: "Genus",
+          ...(familyName
+            ? {
+                parentTaxon: {
+                  "@type": "Taxon",
+                  name: familyName,
+                  taxonRank: "Family",
+                },
+              }
+            : {}),
+        }
+      : familyName
+        ? {
+            "@type": "Taxon",
+            name: familyName,
+            taxonRank: "Family",
+          }
+        : undefined);
+
   const schemaData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -749,11 +841,13 @@ export function applyPlantMonographSeo(plant) {
         "@id": `${pageUrl}#article`,
         headline: seoTitle,
         name: displayName,
+        version: "4.3",
         description: seoDesc,
         image: heroImgUrl,
         url: pageUrl,
         inLanguage: bengaliName ? ["en", "bn"] : "en",
         mainEntityOfPage: pageUrl,
+        mainEntity: { "@id": `${pageUrl}#taxon` },
         author: AUTHOR_ENTITIES,
         publisher: getPublisherOrg(homeUrl),
         about: { "@id": `${pageUrl}#taxon` },
@@ -767,16 +861,7 @@ export function applyPlantMonographSeo(plant) {
         description: plant.leadOverview || seoDesc,
         image: heroImgUrl,
         url: pageUrl,
-        parentTaxon: plant.schemaOrg?.parentTaxon || {
-          "@type": "Taxon",
-          name: ov.genus || (plant.scientificName || "").split(" ")[0] || "",
-          taxonRank: "Genus",
-          parentTaxon: {
-            "@type": "Taxon",
-            name: ov.family || "",
-            taxonRank: "Family",
-          },
-        },
+        ...(computedParentTaxon ? { parentTaxon: computedParentTaxon } : {}),
       },
       {
         "@type": "BreadcrumbList",

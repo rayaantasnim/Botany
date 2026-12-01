@@ -3,39 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Live Botanical Monograph — Global Botanical Server | Plantipedia v3.2</title>
+    <title>Live Botanical Monograph — Global Botanical Server | Plantipedia v4.3</title>
     <meta
       name="description"
-      content="Query live 15-chapter botanical monographs via Plantipedia Version 3.2's 6-Source Federated Global Botanical Server across 1,600,000+ (1.6M+) worldwide vascular plants and tree species with 3-tier zero-key EN / বাংলা translation, global fuzzy search, and print-ready field sheets."
+      content="Query live 15-chapter botanical monographs via Plantipedia Version 4.3's anti-stall 6-Source Federated Global Botanical Server across 1,600,000+ worldwide vascular plants with zero-requery local cache, 3-tier zero-key EN / বাংলা translation, and printable field QR plaques."
     />
     <meta
       name="keywords"
-      content="live botanical monograph, 15 botanical chapters, 1600000 global flora, 1.6M+ taxa, Global Botanical Server, Global Flora Index, taxonomy, Plantipedia"
+      content="live botanical monograph, 15 botanical chapters, 1600000 global flora, 1.6M+ taxa, Global Botanical Server, Global Flora Index, printable QR plaque, taxonomy, Plantipedia v4.3"
     />
     <meta name="author" content="Jalees Habib, Rayaan Tasnim" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#04140c" />
-    <link rel="canonical" href="./" />
+    <link rel="canonical" href="https://plantipedia.rayaantasnim.workers.dev/plant/live/" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Plantipedia" />
-    <meta property="og:title" content="Live Botanical Monograph — Global Botanical Server | Plantipedia v3.2" />
+    <meta property="og:title" content="Live Botanical Monograph — Global Botanical Server | Plantipedia v4.3" />
     <meta
       property="og:description"
-      content="Query live 15-chapter botanical monographs across 1,600,000+ (1.6M+) worldwide vascular plants and tree species via the 6-source Global Botanical Server uplink."
+      content="Query live 15-chapter botanical monographs across 1,600,000+ (1.6M+) worldwide vascular plants and tree species via the anti-stall 6-source Global Botanical Server uplink."
     />
-    <meta property="og:url" content="./" />
+    <meta property="og:url" content="https://plantipedia.rayaantasnim.workers.dev/plant/live/" />
     <meta
       property="og:image"
       content="https://inaturalist-open-data.s3.amazonaws.com/photos/614444901/original.jpg"
     />
     <meta property="og:image:alt" content="Plantipedia Global Flora Index Monograph Plate" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Live Botanical Monograph — Global Botanical Server | Plantipedia v3.2" />
+    <meta name="twitter:title" content="Live Botanical Monograph — Global Botanical Server | Plantipedia v4.3" />
     <meta
       name="twitter:description"
       content="Inspect live 15-chapter botanical monographs across 1,600,000+ (1.6M+) worldwide vascular plants and tree species from the Global Botanical Server."
     />
-    <meta name="twitter:url" content="./" />
+    <meta name="twitter:url" content="https://plantipedia.rayaantasnim.workers.dev/plant/live/" />
     <meta
       name="twitter:image"
       content="https://inaturalist-open-data.s3.amazonaws.com/photos/606425430/original.jpg"
@@ -47,12 +47,14 @@
         "@graph": [
           {
             "@type": ["ScholarlyArticle", "Article"],
-            "@id": "./#article",
-            "headline": "Live Botanical Monograph — Global Botanical Server | Plantipedia v3.2",
-            "version": "3.2",
-            "description": "Inspect live 15-chapter botanical monographs queried from the 6-source Global Botanical Server across 1,600,000+ (1.6M+) worldwide vascular plants and tree species in Plantipedia Version 3.2.",
-            "url": "./",
-            "mainEntityOfPage": "./",
+            "@id": "https://plantipedia.rayaantasnim.workers.dev/plant/live/#article",
+            "headline": "Live Botanical Monograph — Global Botanical Server | Plantipedia v4.3",
+            "version": "4.3",
+            "description": "Inspect live 15-chapter botanical monographs queried from the anti-stall 6-source Global Botanical Server across 1,600,000+ worldwide vascular plants in Plantipedia Version 4.3.",
+            "url": "https://plantipedia.rayaantasnim.workers.dev/plant/live/",
+            "mainEntityOfPage": "https://plantipedia.rayaantasnim.workers.dev/plant/live/",
+            "mainEntity": { "@id": "https://plantipedia.rayaantasnim.workers.dev/plant/live/#taxon" },
+            "about": { "@id": "https://plantipedia.rayaantasnim.workers.dev/plant/live/#taxon" },
             "author": [
               { "@type": "Person", "name": "Jalees Habib" },
               { "@type": "Person", "name": "Rayaan Tasnim" }
@@ -60,10 +62,18 @@
           },
           {
             "@type": "Taxon",
-            "@id": "./#taxon",
+            "@id": "https://plantipedia.rayaantasnim.workers.dev/plant/live/#taxon",
             "name": "Live Botanical Taxon",
             "taxonRank": "Species",
-            "url": "./"
+            "url": "https://plantipedia.rayaantasnim.workers.dev/plant/live/"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://plantipedia.rayaantasnim.workers.dev/plant/live/#breadcrumb",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://plantipedia.rayaantasnim.workers.dev/" },
+              { "@type": "ListItem", "position": 2, "name": "Global Flora Index", "item": "https://plantipedia.rayaantasnim.workers.dev/plant/live/" }
+            ]
           }
         ]
       }
