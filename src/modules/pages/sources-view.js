@@ -68,10 +68,10 @@ const SOURCES_SECTIONS = [
     icon: "🌐",
     eyebrow: "SECTION 01 · UNIFIED QUERY ROUTING",
     title: "Architecture of the 1,600,000+ (1.6M+) Global Flora Pipeline",
-    subtitle: "Zero-Key 6-Source Federated Engine · Version 3.2",
+    subtitle: "Anti-Stall Zero-Key 6-Source Federated Engine · Version 3.4",
     desc: "How Plantipedia transforms any English, Latin, or Bengali search—even with typos—into a verified 15-chapter dossier.",
     paragraphs: [
-      "Plantipedia Version 3.2 bridges fifty deeply authored, bilingual local monographs stored as deterministic JSON schemas alongside a federated 6-Source Global Botanical Server (GBIF Backbone, Global Flora Index, Wikidata, iNaturalist, Encyclopedia of Life, and Open Tree of Life) capable of resolving over 1,600,000+ (1.6M+) worldwide vascular plant and tree taxa. Paired with 3-Tier Zero-Key Translation, federated Global Fuzzy Search, and 🎲 Surprise Specimen discovery, every client query runs CORS-enabled directly in the browser and normalizes into an identical 15-chapter scholarly template.",
+      "Plantipedia Version 3.4 bridges fifty deeply authored, bilingual local monographs stored as deterministic JSON schemas alongside an anti-stall 3.5s federated 6-Source Global Botanical Server (GBIF Backbone, Global Flora Index, Wikidata, iNaturalist, Encyclopedia of Life, and Open Tree of Life) capable of resolving over 1,600,000+ (1.6M+) worldwide vascular plant and tree taxa. Paired with persistent local taxa caching, Garden QR Tag Studio plaques, 3-Tier Zero-Key Translation, federated Global Fuzzy Search, and 🎲 Surprise Specimen discovery, every client query runs CORS-enabled directly in the browser and normalizes into an identical 15-chapter scholarly template.",
       "Every live lookup passes through a multi-stage verification funnel before reaching the viewport. Search candidates undergo Kingdom Plantae validation, typo-tolerant fuzzy taxon recovery across three global registries, disambiguation guard checks, taxonomic rank disaggregation from infobox and backbone graphs, strict 80-character prose deduplication, and ecological guild calibration so desert xerophytes, carnivorous bog herbs, epiphytes, and aquatic macrophytes never receive generic temperate garden defaults.",
     ],
     specs: [
@@ -549,7 +549,7 @@ function buildSourcesHero(speciesCount) {
     createEl(
       "p",
       "sources-hero-subcopy",
-      `Plantipedia Version 3.2 unites ${speciesCount || 50} deeply authored bilingual EN / বাংলা monographs with a 6-Source Federated Engine covering 1,600,000+ (1.6M+) vascular plant taxa, 3-Tier Zero-Key Translation, Global Fuzzy Search, and 🎲 Surprise Specimen discovery. This technical dossier documents the taxonomic registries, phylogenetic frameworks, photographic repositories, and deterministic verification protocols powering every citation and field sheet.`,
+      `Plantipedia Version 3.4 unites ${speciesCount || 50} deeply authored bilingual EN / বাংলা monographs with Garden QR Tag Studio, an anti-stall 6-Source Federated Engine covering 1,600,000+ (1.6M+) vascular plant taxa, persistent local taxa caching, 3-Tier Zero-Key Translation, Global Fuzzy Search, and 🎲 Surprise Specimen discovery. This technical dossier documents the taxonomic registries, phylogenetic frameworks, photographic repositories, and deterministic verification protocols powering every citation and field sheet.`,
     ),
   );
 
@@ -724,16 +724,16 @@ export function renderSourcesPortal(mountEl, { speciesIndex = [] } = {}) {
 
   try {
     applyPageSeo({
-      title: "Sources & Scientific References — Open Botanical Infrastructure | Plantipedia v3.2",
+      title: "Sources & Scientific References — Open Botanical Infrastructure | Plantipedia v3.4",
       description:
-        "Explore the 8 scientific registries, open-data endpoints, 3-tier zero-key translation, and global fuzzy search powering Plantipedia Version 3.2's 1,600,000+ (1.6M+) global flora index across 6 federated databases and 50 curated 15-chapter monographs.",
+        "Explore the 8 scientific registries, open-data endpoints, 3-tier zero-key translation, and global fuzzy search powering Plantipedia Version 3.4's 1,600,000+ (1.6M+) global flora index across 6 federated databases and 50 curated 15-chapter monographs.",
       keywords:
-        "Plantipedia sources, Version 3.2, botanical APIs, GBIF backbone taxonomy, POWO Kew, World Flora Online, Wikidata P225, iNaturalist flora, Encyclopedia of Life, Open Tree of Life, APG IV",
+        "Plantipedia sources, Version 3.4, botanical APIs, GBIF backbone taxonomy, POWO Kew, World Flora Online, Wikidata P225, iNaturalist flora, Encyclopedia of Life, Open Tree of Life, APG IV",
       canonicalFile: "sources/",
       ogType: "website",
-      ogTitle: "Sources & Scientific References — Open Botanical Infrastructure | Plantipedia v3.2",
+      ogTitle: "Sources & Scientific References — Open Botanical Infrastructure | Plantipedia v3.4",
       ogDescription:
-        "How Plantipedia Version 3.2 federates 1,600,000+ (1.6M+) vascular plants across 6 databases with 3-tier zero-key translation, global fuzzy search, and 🎲 Surprise Specimen discovery.",
+        "How Plantipedia Version 3.4 federates 1,600,000+ (1.6M+) vascular plants across 6 databases with anti-stall 3.5s timeouts, persistent local caching, 3-tier zero-key translation, global fuzzy search, and 🎲 Surprise Specimen discovery.",
       ogImage: OG_IMAGE_URL,
       ogImageAlt: "Plantipedia Open Botanical Infrastructure and Scientific Sources",
       twitterImage: TWITTER_IMAGE_URL,

@@ -3,7 +3,7 @@
   "page": "species",
   "seo": {
     "title": "Available Species Directory — 50 Curated 15-Chapter Monographs | Plantipedia",
-    "description": "Browse Plantipedia Version 3.2's directory of 50 curated 15-chapter local monographs alongside a 6-source federated Global Botanical Server uplink indexing 1,600,000+ (1.6M+) worldwide vascular plants and trees, bilingual EN / বাংলা search, and field sheets.",
+    "description": "Browse Plantipedia Version 3.4's directory of 50 curated 15-chapter local monographs alongside a 6-source federated Global Botanical Server uplink indexing 1,600,000+ (1.6M+) worldwide vascular plants and trees, bilingual EN / বাংলা search, and field sheets.",
     "keywords": "plant directory, 50 plant species, 15 botanical chapters, 1600000 global taxa, 1.6M flora, A-Z plant list, botanical atlas, Plantipedia species, taxonomy search, medicinal flora",
     "author": "Jalees Habib, Rayaan Tasnim",
     "canonicalFile": "species/",
@@ -16,7 +16,7 @@
       "@context": "https://schema.org",
       "@type": "CollectionPage",
       "name": "Plantipedia Available Species Directory",
-      "description": "Searchable and filterable atlas of 50 curated 15-chapter botanical monographs paired with 1,600,000+ (1.6M+) worldwide taxa via Global Botanical Server on Plantipedia Version 3.2.",
+      "description": "Searchable and filterable atlas of 50 curated 15-chapter botanical monographs paired with 1,600,000+ (1.6M+) worldwide taxa via Global Botanical Server on Plantipedia Version 3.4.",
       "url": "./",
       "isPartOf": {
         "@type": "WebSite",

@@ -1,4 +1,4 @@
-# Plantipedia System Architecture (v3.2)
+# Plantipedia System Architecture (v3.4)
 
 Plantipedia is a zero-bundler, multi-page ES6+ static web platform engineered with clean separation across configuration, botanical datasets, core runtime compilers, domain engines, page controllers, and modular stylesheets.
 

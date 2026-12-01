@@ -1087,15 +1087,15 @@ export function renderGlobalGatewaySection(mountEl, { pageData } = {}) {
 }
 
 /**
- * 4c. Home "Next Milestone" Spotlight Section (Version 4.0 preview + Readiness Bar + Dual CTAs)
+ * 4c. Home "Next Milestone" Spotlight Section (Version 4.0 Botanical Akinator preview + Readiness Bar + Dual CTAs)
  */
 export function renderNextMilestoneSection(mountEl, { pageData } = {}) {
   if (!mountEl) return;
   const milestone = pageData?.nextMilestone || {};
   const readiness = milestone.readiness || {
-    label: "Version 4.0 Offline PWA Architecture Readiness",
-    percent: 42,
-    statusText: "42% Spec Locked · Next Major Release After v3.2",
+    label: "Version 4.0 Botanical Akinator Architecture Readiness",
+    percent: 48,
+    statusText: "Next Milestone After v3.4",
   };
 
   const pillars =
@@ -1104,24 +1104,24 @@ export function renderNextMilestoneSection(mountEl, { pageData } = {}) {
       : [
           {
             number: "1",
-            kicker: "OFFLINE SERVICE WORKER",
-            title: "📴 True Offline-First Service Worker (sw.js)",
+            kicker: "DIAGNOSTIC ENGINE",
+            title: "🔮 20-Question Morphological Tree",
             description:
-              "Full pre-caching of all 50 monographs, stylesheets, and search indexes for 100% internet-free botanical fieldwork.",
+              "Identifies unknown wild or cultivated specimens through phyllotaxy, leaf margin, petal count, latex, and habitat prompts.",
           },
           {
             number: "2",
-            kicker: "PLATFORM INSTALLERS",
-            title: "💻 Multi-Device /install/ Hub",
+            kicker: "LIVE RANKING",
+            title: "📊 Real-Time Confidence Scoring",
             description:
-              "One-Click Windows Official App, portable .exe / .apk packages, iOS Safari 2-step guide, and Smart Board Kiosk mode.",
+              "Dynamically narrows candidate species after every answer with transparent trait-match percentages and instant comparison links.",
           },
           {
             number: "3",
-            kicker: "SEAMLESS UPDATES",
-            title: "🔄 Background Auto-Update Toast",
+            kicker: "BILINGUAL PROMPTS",
+            title: "🌿 Novice & Scholarly Trait Guides",
             description:
-              "Automatic cache invalidation with a sleek one-click Update Now notification banner whenever new versions ship.",
+              "Clear visual trait hints paired with classical botanical terminology linked to Plantipedia's interactive glossary.",
           },
         ];
 
@@ -1129,15 +1129,10 @@ export function renderNextMilestoneSection(mountEl, { pageData } = {}) {
     Array.isArray(milestone.timeline) && milestone.timeline.length > 0
       ? milestone.timeline
       : [
-          { version: "v1.0", state: "past" },
-          { version: "v2.0", state: "past" },
-          { version: "v3.0", state: "past" },
-          { version: "v3.1", state: "past" },
-          { version: "v3.2 (Current)", state: "current" },
+          { version: "v3.4 (Active)", state: "current" },
           { version: "v4.0 (Next)", state: "next" },
           { version: "v4.1", state: "future" },
-          { version: "v4.2", state: "future" },
-          { version: "v4.3", state: "future" },
+          { version: "v5.0", state: "future" },
         ];
 
   const wrapper = createEl("div", "next-milestone-section");
@@ -1159,7 +1154,7 @@ export function renderNextMilestoneSection(mountEl, { pageData } = {}) {
     createEl(
       "span",
       "next-milestone-version-tag",
-      milestone.statusTag || "VERSION 3.2 LIVE · NEXT MAJOR RELEASE IN ARCHITECTURE",
+      milestone.statusTag || "VERSION 3.4 LIVE · NEXT MILESTONE IN ARCHITECTURE",
     ),
   );
   card.appendChild(metaRow);
@@ -1171,7 +1166,7 @@ export function renderNextMilestoneSection(mountEl, { pageData } = {}) {
       "h2",
       "section-heading",
       milestone.heading ||
-        "Next Up: Version 4.0 — True Offline-First PWA & Multi-Device /install/ Hub",
+        "Next Up: Version 4.0 — Botanical Akinator (Interactive Dichotomous Key)",
     ),
   );
   copyCol.appendChild(
@@ -1179,7 +1174,7 @@ export function renderNextMilestoneSection(mountEl, { pageData } = {}) {
       "p",
       "justified-prose next-milestone-overview",
       milestone.description ||
-        "With Version 3.2 now live—uniting our 6-Source Federated Global Server across 1,600,000+ (1.6M+) taxa, 3-Tier Zero-Key Translation, Global Fuzzy Search, and 🎲 Surprise Specimen discovery—Plantipedia's next major milestone, Version 4.0, delivers an installable Offline-First Progressive Web App with zero-signal monograph vaulting, dedicated multi-device /install/ packages, and seamless background update notifications.",
+        "With Version 3.4 now live—delivering the Garden QR Tag Studio, per-monograph printable field plaques, anti-stall 3.5s federated timeouts, and persistent local taxa caching alongside 50 curated monographs and 1.6M+ global taxa—Plantipedia's next milestone, Version 4.0, introduces an interactive 20-question botanical identification engine.",
     ),
   );
   head.appendChild(copyCol);
@@ -1188,18 +1183,18 @@ export function renderNextMilestoneSection(mountEl, { pageData } = {}) {
   const readinessBar = createEl("div", "next-milestone-readiness");
   const readinessHead = createEl("div", "next-milestone-readiness-head");
   readinessHead.appendChild(
-    createEl("span", "", readiness.label || "Version 4.0 Offline PWA Architecture Readiness"),
+    createEl("span", "", readiness.label || "Version 4.0 Botanical Akinator Architecture Readiness"),
   );
   readinessHead.appendChild(
-    createEl("span", "", readiness.statusText || `${readiness.percent || 42}% Spec Locked`),
+    createEl("span", "", readiness.statusText || "Next Milestone After v3.4"),
   );
   const readinessTrack = createEl("div", "next-milestone-readiness-track");
   readinessTrack.setAttribute("role", "progressbar");
   readinessTrack.setAttribute("aria-valuemin", "0");
   readinessTrack.setAttribute("aria-valuemax", "100");
-  readinessTrack.setAttribute("aria-valuenow", String(readiness.percent || 42));
+  readinessTrack.setAttribute("aria-valuenow", String(readiness.percent || 48));
   const readinessFill = createEl("div", "next-milestone-readiness-fill");
-  readinessFill.style.width = `${Math.min(100, Math.max(10, Number(readiness.percent) || 42))}%`;
+  readinessFill.style.width = `${Math.min(100, Math.max(10, Number(readiness.percent) || 48))}%`;
   readinessTrack.appendChild(readinessFill);
   readinessBar.appendChild(readinessHead);
   readinessBar.appendChild(readinessTrack);
@@ -1219,7 +1214,7 @@ export function renderNextMilestoneSection(mountEl, { pageData } = {}) {
   card.appendChild(pillarsGrid);
 
   const timeline = createEl("div", "next-milestone-timeline");
-  timeline.setAttribute("aria-label", "Plantipedia release timeline from v1.0 to v4.3");
+  timeline.setAttribute("aria-label", "Plantipedia release timeline from v3.4 to v5.0");
   timelineSteps.forEach((step, idx) => {
     if (idx > 0) {
       const sep = createEl("span", "timeline-arrow", "→");
@@ -1242,7 +1237,7 @@ export function renderNextMilestoneSection(mountEl, { pageData } = {}) {
   const primaryBtn = createEl("a", "cta-glow-button");
   primaryBtn.href = sanitizeUrl(milestone.ctaHref || "./roadmap/", "./roadmap/");
   primaryBtn.appendChild(
-    createEl("span", "", milestone.ctaLabel || "🚀 View Full Release Roadmap (v3.2 → v4.3)"),
+    createEl("span", "", milestone.ctaLabel || "🚀 View Full Release Roadmap (v3.4 → v5.0)"),
   );
   const arrow = createEl("span", "cta-glow-arrow", "→");
   arrow.setAttribute("aria-hidden", "true");
@@ -1252,9 +1247,9 @@ export function renderNextMilestoneSection(mountEl, { pageData } = {}) {
   const secBtn = createEl(
     "a",
     "next-milestone-cta-secondary",
-    milestone.secondaryCtaLabel || "📲 Preview /install/ Hub (v4.0)",
+    milestone.secondaryCtaLabel || "🔮 Preview Botanical Akinator (v4.0)",
   );
-  secBtn.href = sanitizeUrl(milestone.secondaryCtaHref || "./install/", "./install/");
+  secBtn.href = sanitizeUrl(milestone.secondaryCtaHref || "./identify/", "./identify/");
   ctaRow.appendChild(secBtn);
   card.appendChild(ctaRow);
 

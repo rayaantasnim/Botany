@@ -85,7 +85,7 @@ const FALLBACK_NAVBAR_CONFIG = {
       matchPaths: ["/identify/", "/identify", "/compare/", "/compare", "/qr-studio/", "/qr-studio"],
       sublabel: "Comparator, Akinator & Garden QR Tags",
       children: [
-        { id: "nav-identify", label: "🔮 Botanical Akinator", href: "./identify/", matchPaths: ["/identify/", "/identify"], badge: "v4.2 · SOON" },
+        { id: "nav-identify", label: "🔮 Botanical Akinator", href: "./identify/", matchPaths: ["/identify/", "/identify"], badge: "V4.0 · SOON" },
         { id: "nav-compare", label: "⚖️ Split Specimen Comparator", href: "./compare/", matchPaths: ["/compare/", "/compare"] },
         { id: "nav-qr-studio", label: "🏷️ Garden QR Tag Studio", href: "./qr-studio/", matchPaths: ["/qr-studio/", "/qr-studio"] },
       ],
@@ -99,7 +99,7 @@ const FALLBACK_NAVBAR_CONFIG = {
         { id: "nav-services", label: "🧭 Capabilities Suite", href: "./services/", matchPaths: ["/services/", "/services"] },
         { id: "nav-sources", label: "📖 Sources & References", href: "./sources/", matchPaths: ["/sources/", "/sources"] },
         { id: "nav-roadmap", label: "🚀 Upcoming Releases", href: "./roadmap/", matchPaths: ["/roadmap/", "/roadmap"] },
-        { id: "nav-install", label: "📲 Install Offline App", href: "./install/", matchPaths: ["/install/", "/install"], badge: "v4.0 · SOON" },
+        { id: "nav-install", label: "📲 Install Offline App", href: "./install/", matchPaths: ["/install/", "/install"], badge: "V5.0 · SOON" },
       ],
     },
   ],

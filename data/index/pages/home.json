@@ -2,14 +2,14 @@
   "schemaVersion": "1.1.0",
   "page": "home",
   "seo": {
-    "title": "Plantipedia v3.2 — Digital Botanical Encyclopedia & Worldwide Flora Archive",
-    "description": "Explore Plantipedia Version 3.2: 50 deeply curated 15-chapter local monographs paired with a 6-source federated Global Botanical Server uplink connecting 1,600,000+ (1.6M+) worldwide vascular plants and tree species, bilingual (EN / বাংলা) telemetry, dynamic taxonomic lineage, and print-ready field sheets.",
-    "keywords": "plantipedia, plant encyclopedia, botanical archive, 50 curated plant species, 15 botanical chapters, 1600000 global flora, 1.6M taxa, taxonomy, South Asian flora, bilingual EN বাংলা",
+    "title": "Plantipedia v3.4 — Digital Botanical Encyclopedia & Worldwide Flora Archive",
+    "description": "Explore Plantipedia Version 3.4: 50 deeply curated 15-chapter local monographs paired with Garden QR Tag Studio, per-monograph printable field plaques, an anti-stall 3.5s 6-source federated Global Botanical Server uplink connecting 1,600,000+ (1.6M+) worldwide vascular plants and tree species, persistent local taxa caching, bilingual (EN / বাংলা) telemetry, and print-ready field sheets.",
+    "keywords": "plantipedia, plant encyclopedia, botanical archive, 50 curated plant species, 15 botanical chapters, 1600000 global flora, 1.6M taxa, Garden QR Tag Studio, taxonomy, South Asian flora, bilingual EN বাংলা",
     "author": "Jalees Habib, Rayaan Tasnim",
     "canonicalFile": "",
     "ogType": "website",
-    "ogTitle": "Plantipedia v3.2 — 50 Curated 15-Chapter Monographs & 1.6M+ Global Flora Archive",
-    "ogDescription": "Discover 50 deeply curated 15-chapter monographs and a 6-source federated Global Botanical Server uplink spanning 1,600,000+ (1.6M+) worldwide vascular plants and trees with bilingual EN / বাংলা telemetry.",
+    "ogTitle": "Plantipedia v3.4 — 50 Curated 15-Chapter Monographs & 1.6M+ Global Flora Archive",
+    "ogDescription": "Discover 50 deeply curated 15-chapter monographs, Garden QR Tag Studio, and an anti-stall 6-source federated Global Botanical Server uplink spanning 1,600,000+ (1.6M+) worldwide vascular plants and trees with bilingual EN / বাংলা telemetry.",
     "ogImage": "https://inaturalist-open-data.s3.amazonaws.com/photos/605480894/original.jpg",
     "ogImageAlt": "Curated vascular plant conservatory collection in the Plantipedia Flora Archive",
     "twitterImage": "https://static.inaturalist.org/photos/61295436/large.jpeg",
@@ -32,9 +32,9 @@
           "@type": "WebSite",
           "@id": "./#website",
           "name": "Plantipedia",
-          "version": "3.2",
+          "version": "3.4",
           "url": "./",
-          "description": "Plantipedia Version 3.2 unites 50 curated 15-chapter botanical monographs with a 6-source federated Global Botanical Server uplink covering 1,600,000+ (1.6M+) worldwide vascular plants and trees, bilingual EN / বাংলা search, taxonomic lineage, and print-ready field sheets.",
+          "description": "Plantipedia Version 3.4 unites 50 curated 15-chapter botanical monographs with Garden QR Tag Studio, per-monograph printable field plaques, an anti-stall 6-source federated Global Botanical Server uplink covering 1,600,000+ (1.6M+) worldwide vascular plants and trees, persistent local taxa caching, bilingual EN / বাংলা search, taxonomic lineage, and print-ready field sheets.",
           "publisher": { "@id": "./#organization" },
           "author": [
             { "@type": "Person", "name": "Jalees Habib" },
@@ -54,7 +54,7 @@
   },
   "hero": {
     "anchorId": "hero-search",
-    "kicker": "Botanical Encyclopedia & Flora Archive · v3.2",
+    "kicker": "Botanical Encyclopedia & Flora Archive · v3.4",
     "headline": "Discover The Living Architecture of the Plant Kingdom.",
     "subcopy": "Explore 50 deeply curated 15-chapter botanical monographs paired with a 6-source federated Global Botanical Server uplink connecting 1,600,000+ (1.6M+) worldwide vascular plants and tree species—engineered with bilingual EN / বাংলা telemetry, dynamic taxonomic lineage, and print-ready field sheets.",
     "search": {
@@ -182,48 +182,43 @@
   "nextMilestone": {
     "anchorId": "next-milestone",
     "eyebrow": "NEXT MILESTONE · VERSION 4.0 SPOTLIGHT",
-    "statusTag": "VERSION 3.2 LIVE · NEXT MAJOR RELEASE IN ARCHITECTURE",
-    "heading": "Next Up: Version 4.0 — True Offline-First PWA & Multi-Device /install/ Hub",
-    "description": "With Version 3.2 now live—uniting our 6-Source Federated Global Server across 1,600,000+ (1.6M+) taxa, 3-Tier Zero-Key Translation, Global Fuzzy Search, and 🎲 Surprise Specimen discovery—Plantipedia's next major milestone, Version 4.0, delivers an installable Offline-First Progressive Web App with zero-signal monograph vaulting, dedicated multi-device /install/ packages, and seamless background update notifications.",
+    "statusTag": "VERSION 3.4 LIVE · NEXT MILESTONE IN ARCHITECTURE",
+    "heading": "Next Up: Version 4.0 — Botanical Akinator (Interactive Dichotomous Key)",
+    "description": "With Version 3.4 now live—delivering the Garden QR Tag Studio, per-monograph printable field plaques, anti-stall 3.5s federated timeouts, and persistent local taxa caching alongside 50 curated monographs and 1.6M+ global taxa—Plantipedia's next milestone, Version 4.0, introduces an interactive 20-question botanical identification engine.",
     "readiness": {
-      "label": "Version 4.0 Offline PWA Architecture Readiness",
-      "percent": 42,
-      "statusText": "42% Spec Locked · Next Major Release After v3.2"
+      "label": "Version 4.0 Botanical Akinator Architecture Readiness",
+      "percent": 48,
+      "statusText": "Next Milestone After v3.4"
     },
-    "ctaLabel": "🚀 View Full Release Roadmap (v3.2 → v4.3)",
+    "ctaLabel": "🚀 View Full Release Roadmap (v3.4 → v5.0)",
     "ctaHref": "./roadmap/",
-    "secondaryCtaLabel": "📲 Preview /install/ Hub (v4.0)",
-    "secondaryCtaHref": "./install/",
+    "secondaryCtaLabel": "🔮 Preview Botanical Akinator (v4.0)",
+    "secondaryCtaHref": "./identify/",
     "pillars": [
       {
         "number": "1",
-        "kicker": "OFFLINE SERVICE WORKER",
-        "title": "📴 True Offline-First Service Worker (sw.js)",
-        "description": "Full pre-caching of all 50 monographs, stylesheets, and search indexes for 100% internet-free botanical fieldwork."
+        "kicker": "DIAGNOSTIC ENGINE",
+        "title": "🔮 20-Question Morphological Tree",
+        "description": "Identifies unknown wild or cultivated specimens through phyllotaxy, leaf margin, petal count, latex, and habitat prompts."
       },
       {
         "number": "2",
-        "kicker": "PLATFORM INSTALLERS",
-        "title": "💻 Multi-Device /install/ Hub",
-        "description": "One-Click Windows Official App, portable .exe / .apk packages, iOS Safari 2-step guide, and Smart Board Kiosk mode."
+        "kicker": "LIVE RANKING",
+        "title": "📊 Real-Time Confidence Scoring",
+        "description": "Dynamically narrows candidate species after every answer with transparent trait-match percentages and instant comparison links."
       },
       {
         "number": "3",
-        "kicker": "SEAMLESS UPDATES",
-        "title": "🔄 Background Auto-Update Toast",
-        "description": "Automatic cache invalidation with a sleek one-click Update Now notification banner whenever new versions ship."
+        "kicker": "BILINGUAL PROMPTS",
+        "title": "🌿 Novice & Scholarly Trait Guides",
+        "description": "Clear visual trait hints paired with classical botanical terminology linked to Plantipedia's interactive glossary."
       }
     ],
     "timeline": [
-      { "version": "v1.0", "state": "past" },
-      { "version": "v2.0", "state": "past" },
-      { "version": "v3.0", "state": "past" },
-      { "version": "v3.1", "state": "past" },
-      { "version": "v3.2 (Current)", "state": "current" },
+      { "version": "v3.4 (Active)", "state": "current" },
       { "version": "v4.0 (Next)", "state": "next" },
       { "version": "v4.1", "state": "future" },
-      { "version": "v4.2", "state": "future" },
-      { "version": "v4.3", "state": "future" }
+      { "version": "v5.0", "state": "future" }
     ]
   }
 }

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "3.2.0",
+  "schemaVersion": "3.4.0",
   "brand": {
     "title": "Plantipedia",
     "accentPrefix": "Plant",
@@ -68,7 +68,7 @@
           "label": "🔮 Botanical Akinator",
           "href": "./identify/",
           "matchPaths": ["/identify/", "/identify"],
-          "badge": "v4.2 · SOON"
+          "badge": "V4.0 · SOON"
         },
         {
           "id": "nav-compare",
@@ -113,7 +113,7 @@
           "label": "📲 Install Offline App",
           "href": "./install/",
           "matchPaths": ["/install/", "/install"],
-          "badge": "v4.0 · SOON"
+          "badge": "V5.0 · SOON"
         }
       ]
     }

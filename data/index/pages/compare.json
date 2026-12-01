@@ -3,13 +3,13 @@
   "page": "compare",
   "seo": {
     "title": "Compare Split View — Side-by-Side Botanical Monographs | Plantipedia",
-    "description": "Compare any two plant species side-by-side across Plantipedia Version 3.2's 50 curated 15-chapter local monographs and 6-source federated Global Botanical Server uplink of 1,600,000+ (1.6M+) worldwide vascular flora and trees.",
+    "description": "Compare any two plant species side-by-side across Plantipedia Version 3.4's 50 curated 15-chapter local monographs and 6-source federated Global Botanical Server uplink of 1,600,000+ (1.6M+) worldwide vascular flora and trees.",
     "keywords": "compare plants, botanical comparison, split view, side-by-side species monograph, 1600000 flora, 1.6M taxa, Plantipedia",
     "author": "Plantipedia Botanical Archive",
     "canonicalFile": "compare/",
     "ogType": "website",
     "ogTitle": "Compare Split View — Side-by-Side Botanical Monographs | Plantipedia",
-    "ogDescription": "Inspect morphology, taxonomy, ecology, and cultivation telemetry of two plant species side-by-side in Plantipedia Version 3.2.",
+    "ogDescription": "Inspect morphology, taxonomy, ecology, and cultivation telemetry of two plant species side-by-side in Plantipedia Version 3.4.",
     "ogImage": "https://images.pexels.com/photos/31299770/pexels-photo-31299770/free-photo-of-vibrant-sunflower-in-thai-summer-field.jpeg?auto=compress&cs=tinysrgb&w=1200",
     "ogImageAlt": "Plantipedia Compare Split View Workspace"
   },

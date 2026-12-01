@@ -1,7 +1,7 @@
 {
   "name": "Plantipedia — Digital Botanical Encyclopedia & Worldwide Flora Archive",
   "short_name": "Plantipedia",
-  "description": "Plantipedia Version 3.2: 50 deeply curated 15-chapter bilingual monographs paired with a 6-source federated Global Botanical Server uplink connecting 1,600,000+ (1.6M+) worldwide vascular plants and tree species, Split Specimen Comparator, dynamic taxonomic lineage, and print-ready field sheets.",
+  "description": "Plantipedia Version 3.4: 50 deeply curated 15-chapter bilingual monographs paired with an anti-stall 6-source federated Global Botanical Server uplink connecting 1,600,000+ (1.6M+) worldwide vascular plants and tree species, Garden QR Tag Studio, Split Specimen Comparator, dynamic taxonomic lineage, and print-ready field sheets.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

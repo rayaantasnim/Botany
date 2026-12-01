@@ -1,4 +1,4 @@
-# Plantipedia Data Schema Guide (v3.2)
+# Plantipedia Data Schema Guide (v3.4)
 
 This reference documents the JSON data contracts powering Plantipedia's configuration layer (`config/`), index datasets (`data/index/`), individual 15-chapter monographs (`data/monographs/`), and seasonal phenology records (`data/phenology/`).
 

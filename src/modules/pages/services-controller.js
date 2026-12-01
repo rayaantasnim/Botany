@@ -1786,10 +1786,10 @@ function renderWorldwideScaleSection(scaleCfg = {}, metrics = {}) {
 
   container.appendChild(
     buildSectionHeader(
-      scaleCfg.eyebrow || "11 · Worldwide Botanical Scale — Version 3.2 · 1.6M+ Indexed Taxa",
+      scaleCfg.eyebrow || "11 · Worldwide Botanical Scale — Version 3.4 · 1.6M+ Indexed Taxa",
       scaleCfg.heading || "Dual-Layer Scale: Curated Depth Meets Global Vascular Breadth",
       scaleCfg.lead ||
-        "Plantipedia Version 3.2 unites 50 curated local monographs with a 6-Source Federated Engine across 1.6M+ global plant taxa, 3-Tier Zero-Key Translation, Global Fuzzy Search, and 🎲 Surprise Specimen discovery.",
+        "Plantipedia Version 3.4 unites 50 curated local monographs with Garden QR Tag Studio, an anti-stall 3.5s 6-Source Federated Engine across 1.6M+ global plant taxa, persistent local taxa caching, 3-Tier Zero-Key Translation, Global Fuzzy Search, and 🎲 Surprise Specimen discovery.",
     ),
   );
 
@@ -1832,7 +1832,7 @@ function renderWorldwideScaleSection(scaleCfg = {}, metrics = {}) {
       "span",
       "services-scale-metric-note",
       scaleCfg.globalNote ||
-        "v3.2 6-Source Federated Engine · Global Fuzzy Search & 3-Tier Translation",
+        "v3.4 Anti-Stall 6-Source Federated Engine · Persistent Local Cache & 3-Tier Translation",
     ),
   );
 
@@ -1845,7 +1845,7 @@ function renderWorldwideScaleSection(scaleCfg = {}, metrics = {}) {
       ? scaleCfg.paragraphs
       : [
           "Every curated specimen inside Plantipedia opens into a 15-chapter monograph covering Linnaean classification, vegetative anatomy, phenology, ethnobotany, soil pH telemetry, and cultivation protocols—also discoverable via our 3-second 🎲 Surprise Specimen botanical tumbler.",
-          "Whenever your study moves beyond the 50-species core archive—spanning boreal conifers, desert caudiciforms, or 1,600,000+ (1.6M+) worldwide vascular flora and trees across 6 federated botanical databases—Version 3.2 resolves misspelled queries via Global Fuzzy Search, applies 3-Tier Zero-Key EN / বাংলা Translation, and renders a live dossier ready for split comparison and field export.",
+          "Whenever your study moves beyond the 50-species core archive—spanning boreal conifers, desert caudiciforms, or 1,600,000+ (1.6M+) worldwide vascular flora and trees across 6 federated botanical databases—Version 3.4 resolves misspelled queries via Global Fuzzy Search, applies 3-Tier Zero-Key EN / বাংলা Translation, caches synthesized records locally, and renders a live dossier ready for QR plaque generation, split comparison, and field export.",
         ];
   proseList.forEach((pText) => {
     content.appendChild(createEl("p", "services-scale-prose", pText));
@@ -1861,7 +1861,7 @@ function renderWorldwideScaleSection(scaleCfg = {}, metrics = {}) {
   const secondary = createEl(
     "a",
     "specimen-nf-btn specimen-nf-btn--gateway",
-    scaleCfg.secondaryCta?.label || "View Release Roadmap (v3.2 → v4.3) →",
+    scaleCfg.secondaryCta?.label || "View Release Roadmap (v3.4 → v5.0) →",
   );
   secondary.href = sanitizeUrl(scaleCfg.secondaryCta?.href, "./roadmap/");
   actions.appendChild(primary);

@@ -75,7 +75,7 @@ const FALLBACK_FOOTER_CONFIG = {
     autoYear: true,
     owner: "Plantipedia",
     template: "© {year} Plantipedia. All rights reserved.",
-    versionBadge: "Version 3.2",
+    versionBadge: "Version 3.4",
   },
 };
 

@@ -660,8 +660,8 @@ export function applyQrStudioSeo({ specimen = null } = {}) {
   const studioUrl = resolveCanonicalPageUrl("qr-studio/");
   const spName = specimen?.commonName ? `${specimen.commonName} (${specimen.scientificName || ""})` : "";
   const title = spName
-    ? `${specimen.commonName} QR Plaque — Garden QR Tag Studio | Plantipedia v4.3`
-    : "Garden QR Tag Studio — Waterproof Botanical Nameplates | Plantipedia v4.3";
+    ? `${specimen.commonName} QR Plaque — Garden QR Tag Studio | Plantipedia v3.4`
+    : "Garden QR Tag Studio — Waterproof Botanical Nameplates | Plantipedia v3.4";
   const description = spName
     ? `Generate a waterproof scannable QR nameplate, vector SVG, high-resolution 3× PNG, or A4 batch print sheet for ${spName} on Plantipedia.`
     : "Design and print waterproof botanical QR plaques, vector SVG nameplates, high-res PNG cards, and cut-line-guided A4 batch sheets linked to Plantipedia's 50 curated monographs and 1,600,000+ Global Botanical Server taxa.";
@@ -670,7 +670,7 @@ export function applyQrStudioSeo({ specimen = null } = {}) {
     title,
     description,
     keywords:
-      "Garden QR Tag Studio, botanical nameplate generator, plant QR plaques, Plantipedia v4.3, herbarium signage, A4 batch print, SVG QR tag, waterproof garden label",
+      "Garden QR Tag Studio, botanical nameplate generator, plant QR plaques, Plantipedia v3.4, herbarium signage, A4 batch print, SVG QR tag, waterproof garden label",
     canonicalFile: "qr-studio/",
     ogImage: "https://static.inaturalist.org/photos/10534833/large.jpeg",
     ogImageAlt: "Conservatory botanical signage specimen for Garden QR Tag Studio",
@@ -683,8 +683,8 @@ export function applyQrStudioSeo({ specimen = null } = {}) {
           "@type": "WebApplication",
           "@id": `${studioUrl}#app`,
           name: "Plantipedia Garden QR Tag Studio",
-          softwareVersion: "4.3",
-          version: "4.3",
+          softwareVersion: "3.4",
+          version: "3.4",
           url: studioUrl,
           mainEntityOfPage: studioUrl,
           applicationCategory: "EducationalApplication",
@@ -841,7 +841,7 @@ export function applyPlantMonographSeo(plant) {
         "@id": `${pageUrl}#article`,
         headline: seoTitle,
         name: displayName,
-        version: "4.3",
+        version: "3.4",
         description: seoDesc,
         image: heroImgUrl,
         url: pageUrl,

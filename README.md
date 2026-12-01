@@ -11,11 +11,11 @@
 
 <div align="center">
 
-# 🌿 Plantipedia — Digital Botanical Encyclopedia & Worldwide Flora Archive (`Version 4.3`)
+# 🌿 Plantipedia — Digital Botanical Encyclopedia & Worldwide Flora Archive (`Version 3.4`)
 
 **A bilingual (`EN / বাংলা`) botanical knowledge platform uniting 50 deeply curated 15-chapter monographs with an anti-stall 6-source federated Global Botanical Server connecting 1.6M+ (`1,600,000+`) worldwide vascular plant and tree taxa, complete with Garden QR Tag Studio and printable field plaques.**
 
-[![Version](https://img.shields.io/badge/Version-4.3%20(Current%20Active%20Release)-10b981?style=flat-square)](./roadmap/)
+[![Version](https://img.shields.io/badge/Version-3.4%20(Current%20Active%20Release)-10b981?style=flat-square)](./roadmap/)
 [![Architecture](https://img.shields.io/badge/Architecture-Zero--Bundler%20ES6%2B-10b981?style=flat-square)](./docs/ARCHITECTURE.md)
 [![Curated Monographs](https://img.shields.io/badge/Curated%20Monographs-50%20Species%20%C2%B7%2015%20Chapters-22d3ee?style=flat-square)](./species/)
 [![Global Flora](https://img.shields.io/badge/Global%20Flora-1.6M%2B%20(1%2C600%2C000%2B)%20Taxa-2dd4bf?style=flat-square)](./plant/live/)
@@ -26,9 +26,9 @@
 
 ---
 
-## Executive Overview & Key Capabilities (`Version 4.3`)
+## Executive Overview & Key Capabilities (`Version 3.4`)
 
-Plantipedia **Version 4.3** bridges regional South Asian ethnobotanical scholarship with real-time global biodiversity registries, field-ready QR signage, and instant local taxa persistence in a museum-grade, subpath-safe static web architecture:
+Plantipedia **Version 3.4** bridges regional South Asian ethnobotanical scholarship with real-time global biodiversity registries, field-ready QR signage, and instant local taxa persistence in a museum-grade, subpath-safe static web architecture:
 
 - **Garden QR Tag Studio ([`./qr-studio/`](./qr-studio/)):** Interactive waterproof botanical nameplate designer connected to both the **50 curated monographs** and **1.6M+ Global Botanical Server taxa**. Generates standard scannable QR codes (`ECC Level M` black-on-white quiet-zone modules encoding absolute specimen URLs), Portrait Stake / Compact Herbarium / Landscape Arboretum presets, Emerald Dark & Field White themes, optional Bengali script & accession notes, vector SVG & `3×` high-resolution PNG downloads, and A4 cut-line batch printing (up to 12 plaques per sheet).
 - **Per-Monograph Printable Field QR Plaques ([`./plant/`](./plant/) & [`./plant/live/`](./plant/live/)):** Every curated and live botanical monograph renders an embedded waterproof Specimen Field QR Plaque at the base of the dossier with a Bengali script toggle, `3×` PNG download, isolated single-plaque A4 print mode, and `?taxon=` / `?species=` deep-linking.
@@ -50,22 +50,19 @@ Plantipedia **Version 4.3** bridges regional South Asian ethnobotanical scholars
 | **Application Runtime** | Vanilla ES6+ JavaScript Modules with zero build-step bundler overhead and `import.meta.url`-anchored subpath safety (`/` and `/plantipedia/`) |
 | **QR & Plaque Engine** | Standard ESM `qrcode` matrix encoder (`ECC Level M`), high-contrast quiet-zone SVG/DOM plaque compiler (`src/engines/qr/`), `3×` PNG raster exporter, and A4 cut-line batch sheet grid |
 | **Anti-Stall Federated APIs** | Zero-key parallel client synthesizing **GBIF**, **MediaWiki**, **Wikidata**, **iNaturalist**, **EOL**, and **Open Tree of Life** with strict **`3.5s` (`3,500ms`) per-source `AbortController` timeouts**, **Zero-Requery Persistent Local Cache**, and **3-Tier Translation** |
-| **SEO & Structured Data** | Rich OpenGraph, Twitter Cards, and Schema.org `@graph` JSON-LD (`WebApplication`, `Taxon`, `ScholarlyArticle`, `CollectionPage`, `Dataset`, `WebSite`, `BreadcrumbList`) (`v4.3`) |
+| **SEO & Structured Data** | Rich OpenGraph, Twitter Cards, and Schema.org `@graph` JSON-LD (`WebApplication`, `Taxon`, `ScholarlyArticle`, `CollectionPage`, `Dataset`, `WebSite`, `BreadcrumbList`) (`v3.4`) |
 | **Offline PWA Layer** | Network-first Service Worker (`sw.js`) & W3C Web App Manifest (`manifest.webmanifest`) precaching core shells, QR engines, modules, styles, and datasets |
 
 ---
 
-## Architectural Evolution (`v1.0 → v4.3 → v5.0`)
+## Platform Roadmap (`v3.4 → v5.0`)
 
 | Version | Milestone | Summary |
 | :--- | :--- | :--- |
-| **`v1.0`** | **Foundational Herbarium** | 6 static HTML plant sheets establishing Plantipedia's emerald-obsidian editorial typography and Linnaean reference tables. |
-| **`v2.0`** | **JSON Engine & Bilingual Search** | 30 curated monographs decoupled into JSON datasets with instant `EN / বাংলা / Latin` fuzzy search. |
-| **`v3.0`** | **Global Server & Comparator** | Expanded to 50 local monographs, zero-key Global Botanical Server uplink, and Split Specimen Comparator. |
-| **`v3.1`** | **15-Chapter Archive & Visual Suite** | Upgraded all 50 monographs to 15 structured chapters (`00–14`), unified 4-group navbar, paginated Taxonomy/Seasons, and 11-Section Services & Sources portals. |
-| **`v3.2`** | **6-Source Federated Engine & Global Fuzzy Search** | Concurrent `GBIF + MediaWiki + Wikidata + iNaturalist + EOL + Open Tree of Life` synthesis across **1.6M+** taxa, 3-Tier Zero-Key Translation, Global Fuzzy Search, keyword highlighting, `/` & `Esc` shortcuts, and Surprise Specimen modal. |
-| **`v4.3`** *(Current Active Release)* | **Garden QR Tag Studio, Field QR Plaques & Anti-Stall Federated Engine** | Full **Garden QR Tag Studio** ([`./qr-studio/`](./qr-studio/)) with scannable standard QR plaques, SVG/`3×` PNG export & A4 batch printing; **Per-Monograph Printable Field QR Plaques** on [`./plant/`](./plant/) & [`./plant/live/`](./plant/live/); **Anti-Stall `3.5s` Timeout** federated fetching; **Zero-Requery Persistent Local Taxa Cache**; **Recent 5 Searches** history; and complete `v4.3` Schema.org SEO. |
-| **`v5.0`** *(Next Major Milestone)* | **True Offline-First PWA & Multi-Device Native Apps (`.exe` / `.apk` / iOS / Smart Board Kiosk)** | Complete offline-first `sw.js` monograph & media vault, multi-device [`./install/`](./install/) distribution hub supporting standalone Windows (`.exe`), Android (`.apk`), iOS Safari PWA, and Smart Board Kiosk packages, background auto-update notifications, and full **Botanical Akinator** (`./identify/`) rollout. |
+| **`v3.4`** *(Current Active Release)* | **Garden QR Tag Studio, Field QR Plaques & Anti-Stall Federated Engine** | Live **Garden QR Tag Studio** ([`./qr-studio/`](./qr-studio/)) with scannable standard QR plaques, SVG/`3×` PNG export & A4 batch printing; **Per-Monograph Printable Field QR Plaques** on [`./plant/`](./plant/) & [`./plant/live/`](./plant/live/); **Anti-Stall `3.5s` Timeout** federated fetching; **Zero-Requery Persistent Local Taxa Cache**; **Recent 5 Searches** history; and unified `v3.4` Schema.org SEO across 50 curated monographs & **1.6M+** global taxa. |
+| **`v4.0`** *(Next Milestone)* | **Botanical Akinator — Interactive Dichotomous Key** | Launches the 20-question morphological diagnostic tree at [`./identify/`](./identify/), pairing real-time Bayesian confidence scoring and ranked candidates with bilingual novice & scholarly trait guides linked to Plantipedia's glossary. |
+| **`v4.1`** | **Edge-Case Hardening, Phenological Telemetry & Herbarium Exports** | Botanical homonym disambiguation (e.g., *Fraxinus* vs. ash), cross-biome soil pH & thermal telemetry heatmaps, and portable APA/MLA/BibTeX herbarium study bundles. |
+| **`v5.0`** *(Major App Ecosystem)* | **True Offline-First PWA & Multi-Device Native Apps** | Full offline-first `sw.js` monograph precaching, Multi-Device [`./install/`](./install/) Hub (Windows `.exe`, Android `.apk`, iOS Safari guide, Smart Board Kiosk mode), and Background Auto-Update Toast notifications. |
 
 ---
 
@@ -96,7 +93,7 @@ plantipedia/
 ├── install/                    # Offline PWA & multi-device installer hub route
 ├── plant/                      # Curated 15-chapter specimen monograph & Field QR Plaque route
 │   └── live/                   # Anti-stall Global Botanical Server live monograph gateway route
-├── qr-studio/                  # Garden QR Tag Studio plaque generator & A4 print route (v4.3)
+├── qr-studio/                  # Garden QR Tag Studio plaque generator & A4 print route (v3.4)
 ├── roadmap/                    # Release progression timeline and milestone tracker
 ├── seasons/                    # 6-Season Shororitu phenological calendar route
 ├── services/                   # 11-Section Capabilities & Map Matrix route

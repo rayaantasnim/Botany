@@ -3,13 +3,13 @@
   "page": "taxonomy",
   "seo": {
     "title": "Taxonomic Lineage Explorer — Botanical Families | Plantipedia",
-    "description": "Explore 34 botanical families across Plantipedia Version 3.2's 50 curated 15-chapter local monographs and 1,600,000+ (1.6M+) global flora index with clade filtering, diagnostic family traits, and bilingual EN / বাংলা search.",
+    "description": "Explore 34 botanical families across Plantipedia Version 3.4's 50 curated 15-chapter local monographs and 1,600,000+ (1.6M+) global flora index with clade filtering, diagnostic family traits, and bilingual EN / বাংলা search.",
     "keywords": "plant taxonomy, botanical families, Anacardiaceae, Meliaceae, Malvaceae, Moraceae, Lamiaceae, Asteraceae, Plantipedia",
     "author": "Plantipedia Botanical Archive",
     "canonicalFile": "taxonomy/",
     "ogType": "website",
     "ogTitle": "Taxonomic Lineage Explorer — Botanical Families | Plantipedia",
-    "ogDescription": "Explore evolutionary plant families, Linnaean orders, diagnostic floral morphology, and 15-chapter species monographs in Plantipedia Version 3.2.",
+    "ogDescription": "Explore evolutionary plant families, Linnaean orders, diagnostic floral morphology, and 15-chapter species monographs in Plantipedia Version 3.4.",
     "ogImage": "https://images.pexels.com/photos/18702246/pexels-photo-18702246/free-photo-of-close-up-of-sunflowers-in-paper.jpeg?auto=compress&cs=tinysrgb&w=1200",
     "ogImageAlt": "Plantipedia Taxonomic Lineage Explorer"
   },
