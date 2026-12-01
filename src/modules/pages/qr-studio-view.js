@@ -159,7 +159,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   heroHeader.appendChild(heroText);
 
   const heroMetaBadges = createEl("div", "qr-studio-hero-badges");
-  heroMetaBadges.appendChild(createEl("span", "qr-hero-pill", "QR ECC Level H / M · UTF-8"));
+  heroMetaBadges.appendChild(createEl("span", "qr-hero-pill", "QR ECC Level M · UTF-8"));
   heroMetaBadges.appendChild(createEl("span", "qr-hero-pill", "3 Plaque Presets · SVG & 3× PNG"));
   heroMetaBadges.appendChild(createEl("span", "qr-hero-pill", "A4 Batch Cut-Line Grid (Max 12)"));
   heroHeader.appendChild(heroMetaBadges);
@@ -491,7 +491,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
 
   const previewMetaPills = createEl("div", "qr-preview-meta-pills");
   const dimPill = createEl("span", "qr-meta-pill", PLAQUE_PRESETS.portrait.dimensionsLabel);
-  const eccPill = createEl("span", "qr-meta-pill", "QR ECC Level H");
+  const eccPill = createEl("span", "qr-meta-pill", "QR ECC Level M");
   previewMetaPills.appendChild(dimPill);
   previewMetaPills.appendChild(eccPill);
   previewTopBar.appendChild(previewMetaPills);
@@ -585,23 +585,10 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   workbench.appendChild(previewCol);
   container.appendChild(workbench);
 
-  // PRINT-READY A4 BATCH SHEET SECTION (previewable on screen & formatted exclusively for @media print)
+  // PRINT-ONLY A4 BATCH SHEET CONTAINER (hidden on screen; formatted exclusively for @media print)
   const printSheetWrap = createEl("section", "qr-print-sheet-section");
   printSheetWrap.id = "qrBatchPrintSheet";
-  printSheetWrap.setAttribute("aria-label", "A4 Batch Print Sheet Layout");
-
-  const printSheetBar = createEl("div", "qr-print-sheet-screen-header qr-studio-chrome");
-  const printSheetInfo = createEl("div");
-  printSheetInfo.appendChild(createEl("span", "qr-panel-step", "A4 CUT-LINE SHEET PREVIEW"));
-  printSheetInfo.appendChild(
-    createEl(
-      "p",
-      "qr-print-sheet-desc",
-      "Preview of the exact cut-line-guided A4 grid output when clicking Print A4 Batch Sheet (navbar, studio controls, and footer are hidden automatically during print).",
-    ),
-  );
-  printSheetBar.appendChild(printSheetInfo);
-  printSheetWrap.appendChild(printSheetBar);
+  printSheetWrap.setAttribute("aria-hidden", "true");
 
   const printDocHeader = createEl("div", "qr-a4-print-header");
   printDocHeader.appendChild(
@@ -617,6 +604,10 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
 
   shell.appendChild(container);
   mountEl.replaceChildren(shell);
+
+  window.addEventListener("beforeprint", () => {
+    renderPrintSheet();
+  });
 
   // ---------------- Helper Functions ----------------
 

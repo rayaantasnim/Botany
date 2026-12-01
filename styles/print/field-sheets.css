@@ -563,6 +563,15 @@
 
   body.is-printing-plaque .qr-plaque-qr-frame {
     background: #ffffff !important;
+    padding: 12px !important;
     border: 1.5pt solid #34d399 !important;
+  }
+
+  body.is-printing-plaque .qr-plaque-qr-svg rect {
+    fill: #ffffff !important;
+  }
+
+  body.is-printing-plaque .qr-plaque-qr-svg path {
+    fill: #000000 !important;
   }
 }

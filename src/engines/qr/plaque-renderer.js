@@ -6,10 +6,19 @@
  * - Pure DOM construction (zero innerHTML interpolation) + self-contained SVG/Canvas export
  */
 
+import { resolveRootPath } from "../../core/bootstrap/router.js";
 import { buildQrSvgPathData, createQrSvgElement, encodeQrMatrix } from "./qr-encoder.js";
 
 const SITE_ROOT_URL = new URL("../../../", import.meta.url);
 const SVG_NS = "http://www.w3.org/2000/svg";
+
+function resolveAbsoluteUrl(relPath) {
+  const resolvedRel = resolveRootPath(relPath);
+  if (typeof window !== "undefined" && window.location?.href) {
+    return new URL(resolvedRel, window.location.href).href;
+  }
+  return new URL(relPath, SITE_ROOT_URL).href;
+}
 
 export const PLAQUE_PRESETS = Object.freeze({
   portrait: {
@@ -54,20 +63,24 @@ export const PLAQUE_THEMES = Object.freeze({
  * Subpath-safe across both `/` and `/plantipedia/`.
  */
 export function buildSpecimenQrUrl(specimen) {
-  if (!specimen) return new URL("./species/", SITE_ROOT_URL).href;
+  if (!specimen) return resolveAbsoluteUrl("./species/");
   if (specimen.targetUrl) {
-    return String(specimen.targetUrl);
+    const raw = String(specimen.targetUrl).trim();
+    if (typeof window !== "undefined" && window.location?.href) {
+      return new URL(raw, window.location.href).href;
+    }
+    return raw;
   }
   if (specimen.sourceType === "global") {
     const q = String(specimen.query || specimen.scientificName || specimen.commonName || "").trim();
     const lang = specimen.lang === "bn" ? "bn" : "en";
-    const url = new URL("./plant/live/", SITE_ROOT_URL);
+    const url = new URL(resolveAbsoluteUrl("./plant/live/"));
     url.searchParams.set("q", q);
     url.searchParams.set("lang", lang);
     return url.href;
   }
   const slug = String(specimen.slug || "mango").trim().toLowerCase();
-  const url = new URL("./plant/", SITE_ROOT_URL);
+  const url = new URL(resolveAbsoluteUrl("./plant/"));
   url.searchParams.set("id", slug);
   return url.href;
 }
@@ -288,13 +301,13 @@ export function createPlaqueDomElement(specimen, options, { isPrintBatch = false
     identity.appendChild(noteBox);
   }
 
-  // QR Frame Block (always dark-on-light quiet zone for 100% smartphone scan accuracy)
+  // QR Frame Block (always solid #000000 on #FFFFFF with >=12px quiet zone for 100% camera scan accuracy)
   const qrBlock = el("div", "qr-plaque-qr-zone");
   const qrFrame = el("div", "qr-plaque-qr-frame");
   const { svg: qrSvg } = createQrSvgElement(targetUrl, {
-    preferredEcc: "H",
-    quietZone: 2,
-    fgColor: "#022c22",
+    preferredEcc: "M",
+    quietZone: 4,
+    fgColor: "#000000",
     bgColor: "#ffffff",
     className: "qr-plaque-qr-svg",
     ariaLabel: `QR code linking to ${specimen?.commonName || "specimen"} botanical monograph`,
@@ -346,8 +359,8 @@ export function buildPlaqueSvgMarkup(specimen, options) {
 
   const targetUrl = buildSpecimenQrUrl(specimen);
   const shortPath = buildSpecimenShortPath(specimen);
-  const matrix = encodeQrMatrix(targetUrl, "H");
-  const { viewBoxSize, pathData } = buildQrSvgPathData(matrix, 2);
+  const matrix = encodeQrMatrix(targetUrl, "M");
+  const { viewBoxSize, pathData } = buildQrSvgPathData(matrix, 4);
 
   const W = preset.svgWidth;
   const H = preset.svgHeight;
@@ -447,10 +460,11 @@ export function buildPlaqueSvgMarkup(specimen, options) {
       curY += 22;
     }
 
-    const qrSize = 172;
+    const qrSize = 180;
+    const qrPad = 12;
     const qrX = (W - qrSize) / 2;
-    const qrY = Math.max(curY + 14, 278);
-    const qrScale = (qrSize - 20) / viewBoxSize;
+    const qrY = Math.max(curY + 12, 272);
+    const qrScale = (qrSize - qrPad * 2) / viewBoxSize;
 
     let noteSvg = "";
     if (noteLines.length > 0) {
@@ -478,9 +492,10 @@ export function buildPlaqueSvgMarkup(specimen, options) {
       ${bnSvg}
       ${sciSvg}
       ${famSvg}
-      <rect x="${qrX}" y="${qrY}" width="${qrSize}" height="${qrSize}" rx="12" fill="${palette.qrBoxFill}" stroke="${palette.qrBoxStroke}" stroke-width="1.6"/>
-      <g transform="translate(${qrX + 10} ${qrY + 10}) scale(${qrScale})">
-        <path d="${pathData}" fill="#022c22"/>
+      <rect x="${qrX}" y="${qrY}" width="${qrSize}" height="${qrSize}" rx="12" fill="#ffffff" stroke="${palette.qrBoxStroke}" stroke-width="1.6"/>
+      <g transform="translate(${qrX + qrPad} ${qrY + qrPad}) scale(${qrScale})" shape-rendering="crispEdges">
+        <rect x="0" y="0" width="${viewBoxSize}" height="${viewBoxSize}" fill="#ffffff"/>
+        <path d="${pathData}" fill="#000000"/>
       </g>
       ${noteSvg}
       <line x1="28" y1="${footerY - 12}" x2="${W - 28}" y2="${footerY - 12}" stroke="${palette.borderSubtle}" stroke-width="1"/>
@@ -489,10 +504,11 @@ export function buildPlaqueSvgMarkup(specimen, options) {
     `;
   } else if (presetKey === "compact") {
     // 570 x 348 — Spacious left identity + proportional compact QR on right + clean footer bar
-    const qrSize = 142;
+    const qrSize = 148;
+    const qrPad = 12;
     const qrX = W - 26 - qrSize;
-    const qrY = 82;
-    const qrScale = (qrSize - 18) / viewBoxSize;
+    const qrY = 78;
+    const qrScale = (qrSize - qrPad * 2) / viewBoxSize;
 
     const titleLines = wrapTextLines(commonName, 21, 2);
     const biomeLines = wrapTextLines(biomeText, 40, 1);
@@ -552,9 +568,10 @@ export function buildPlaqueSvgMarkup(specimen, options) {
       ${sciSvg}
       ${famSvg}
       ${noteSvg}
-      <rect x="${qrX}" y="${qrY}" width="${qrSize}" height="${qrSize}" rx="10" fill="${palette.qrBoxFill}" stroke="${palette.qrBoxStroke}" stroke-width="1.6"/>
-      <g transform="translate(${qrX + 9} ${qrY + 9}) scale(${qrScale})">
-        <path d="${pathData}" fill="#022c22"/>
+      <rect x="${qrX}" y="${qrY}" width="${qrSize}" height="${qrSize}" rx="10" fill="#ffffff" stroke="${palette.qrBoxStroke}" stroke-width="1.6"/>
+      <g transform="translate(${qrX + qrPad} ${qrY + qrPad}) scale(${qrScale})" shape-rendering="crispEdges">
+        <rect x="0" y="0" width="${viewBoxSize}" height="${viewBoxSize}" fill="#ffffff"/>
+        <path d="${pathData}" fill="#000000"/>
       </g>
       <line x1="26" y1="${footerY - 15}" x2="${W - 26}" y2="${footerY - 15}" stroke="${palette.borderSubtle}" stroke-width="1"/>
       <text x="26" y="${footerY}" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="700" fill="${palette.inkAccent}">SCAN FOR MONOGRAPH</text>
@@ -563,10 +580,11 @@ export function buildPlaqueSvgMarkup(specimen, options) {
   } else {
     // Landscape Arboretum Board: 810 x 492 — 1fr auto proportion + integrated clean footer
     const leftW = 532;
-    const qrSize = 196;
+    const qrSize = 200;
+    const qrPad = 14;
     const qrX = leftW + Math.round(((W - 38 - leftW) - qrSize) / 2);
-    const qrY = 114;
-    const qrScale = (qrSize - 22) / viewBoxSize;
+    const qrY = 110;
+    const qrScale = (qrSize - qrPad * 2) / viewBoxSize;
 
     const titleLines = wrapTextLines(commonName, 24, 2);
     const biomeLines = wrapTextLines(biomeText, 50, 1);
@@ -629,9 +647,10 @@ export function buildPlaqueSvgMarkup(specimen, options) {
       ${sciSvg}
       ${famSvg}
       ${noteSvg}
-      <rect x="${qrX}" y="${qrY}" width="${qrSize}" height="${qrSize}" rx="12" fill="${palette.qrBoxFill}" stroke="${palette.qrBoxStroke}" stroke-width="1.8"/>
-      <g transform="translate(${qrX + 11} ${qrY + 11}) scale(${qrScale})">
-        <path d="${pathData}" fill="#022c22"/>
+      <rect x="${qrX}" y="${qrY}" width="${qrSize}" height="${qrSize}" rx="12" fill="#ffffff" stroke="${palette.qrBoxStroke}" stroke-width="1.8"/>
+      <g transform="translate(${qrX + qrPad} ${qrY + qrPad}) scale(${qrScale})" shape-rendering="crispEdges">
+        <rect x="0" y="0" width="${viewBoxSize}" height="${viewBoxSize}" fill="#ffffff"/>
+        <path d="${pathData}" fill="#000000"/>
       </g>
       <text x="${qrX + qrSize / 2}" y="${qrY + qrSize + 24}" text-anchor="middle" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="${palette.inkAccent}">Scan for 15-Chapter Monograph</text>
       <text x="${qrX + qrSize / 2}" y="${qrY + qrSize + 44}" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="500" fill="${palette.inkSecondary}">Plantipedia Field Taxon Record</text>
