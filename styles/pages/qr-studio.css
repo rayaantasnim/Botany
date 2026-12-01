@@ -92,6 +92,8 @@
 }
 
 .qr-studio-panel {
+  position: relative;
+  z-index: 10;
   padding: 15px 17px;
   border-radius: var(--radius-md);
   border: 1px solid rgba(110, 231, 183, 0.2);
@@ -99,6 +101,18 @@
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   box-shadow: var(--glass-shadow);
+}
+
+.qr-studio-panel--selector {
+  position: relative;
+  z-index: 30;
+  overflow: visible;
+}
+
+.qr-studio-panel--design,
+.qr-studio-panel--queue {
+  position: relative;
+  z-index: 10;
 }
 
 .qr-panel-header {
@@ -124,9 +138,10 @@
   color: var(--ink-primary);
 }
 
-/* ================= DUAL-SOURCE SEARCH, 50-SPECIES SELECT & AUTOCOMPLETE ================= */
+/* ================= DUAL-SOURCE SEARCH & AUTOCOMPLETE ================= */
 .qr-search-wrap {
   position: relative;
+  z-index: 40;
 }
 
 .qr-search-row {
@@ -239,14 +254,16 @@
 
 .qr-autocomplete-menu {
   position: absolute;
-  top: calc(100% + 5px);
+  top: calc(100% + 8px);
   left: 0;
   right: 0;
-  z-index: 40;
+  z-index: 100;
   border-radius: 10px;
-  border: 1px solid var(--border-luminous);
-  background: rgba(4, 20, 12, 0.98);
-  box-shadow: 0 20px 42px rgba(0, 0, 0, 0.58);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  background: #06140f;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.75);
   overflow: hidden;
 }
 
@@ -255,8 +272,9 @@
 }
 
 .qr-autocomplete-list {
-  max-height: 268px;
+  max-height: 280px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px;
   display: flex;
   flex-direction: column;
@@ -339,8 +357,8 @@
 
 .qr-autocomplete-global-footer {
   padding: 7px;
-  border-top: 1px solid var(--border-hairline);
-  background: rgba(6, 28, 17, 0.94);
+  border-top: 1px solid rgba(52, 211, 153, 0.22);
+  background: #04100b;
 }
 
 .qr-autocomplete-global-footer[hidden] {
@@ -389,72 +407,23 @@
   display: none;
 }
 
-/* 50 Curated Species Select Row */
-.qr-curated-select-row {
+/* Optional My Herbarium Batch Loader */
+.qr-herbarium-row {
   margin-top: 10px;
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.qr-curated-header-line {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.qr-quick-pick-label {
-  font-family: var(--font-mono);
-  font-size: 0.69rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ink-muted);
+.qr-herbarium-row[hidden] {
+  display: none;
 }
 
 .qr-herbarium-slot {
   display: inline-flex;
   align-items: center;
-}
-
-.qr-curated-select {
-  width: 100%;
-  min-height: 36px;
-  padding: 7px 34px 7px 11px;
-  border-radius: 8px;
-  border: 1px solid rgba(110, 231, 183, 0.28);
-  background-color: rgba(4, 18, 11, 0.86);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236ee7b7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 11px center;
-  appearance: none;
-  -webkit-appearance: none;
-  color: var(--ink-primary);
-  font-family: var(--font-sans);
-  font-size: 0.84rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    border-color 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.qr-curated-select:hover {
-  border-color: rgba(52, 211, 153, 0.54);
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.12);
-}
-
-.qr-curated-select:focus {
-  outline: none;
-  border-color: rgba(52, 211, 153, 0.72);
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
-}
-
-.qr-curated-select option {
-  background: #04140c;
-  color: #ecfdf5;
 }
 
 .qr-quick-chip {
@@ -504,6 +473,10 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.qr-active-summary[hidden] {
+  display: none;
 }
 
 .qr-active-info {
@@ -1062,6 +1035,58 @@
     0 22px 44px -12px rgba(16, 185, 129, 0.34);
 }
 
+.qr-preview-empty-state {
+  width: min(100%, 360px);
+  padding: 28px 20px;
+  border-radius: 14px;
+  border: 1px dashed rgba(110, 231, 183, 0.24);
+  background: radial-gradient(circle at 50% 35%, rgba(16, 185, 129, 0.08), rgba(4, 18, 11, 0.45));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  animation: qrPlaqueReveal 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.qr-preview-empty-emblem {
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-emerald-bright);
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(110, 231, 183, 0.22);
+  margin-bottom: 4px;
+}
+
+.qr-preview-empty-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-emerald-bright);
+}
+
+.qr-preview-empty-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.qr-preview-empty-copy {
+  margin: 0;
+  max-width: 30ch;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
 .qr-url-verify-bar {
   margin-top: 10px;
   padding: 8px 11px;
@@ -1071,6 +1096,10 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
+}
+
+.qr-url-verify-bar[hidden] {
+  display: none;
 }
 
 .qr-url-verify-label {
@@ -1175,6 +1204,13 @@
 }
 
 .qr-action-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.qr-action-btn.is-busy:disabled {
   opacity: 0.58;
   cursor: wait;
 }

@@ -172,7 +172,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   const controlsCol = createEl("div", "qr-studio-controls-col");
 
   // 1. Dual-Source Specimen Selector Card
-  const selectorCard = createEl("section", "qr-studio-panel glass-panel");
+  const selectorCard = createEl("section", "qr-studio-panel qr-studio-panel--selector glass-panel");
   selectorCard.setAttribute("aria-label", "Dual-Source Specimen Selector");
 
   const selectorHead = createEl("div", "qr-panel-header");
@@ -248,43 +248,22 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   selectorNotice.setAttribute("role", "status");
   selectorCard.appendChild(selectorNotice);
 
-  // Full 50-Species Curated Catalog Selector + Dynamic Herbarium Loader
-  const curatedSelectRow = createEl("div", "qr-curated-select-row");
-  const curatedLabelWrap = createEl("div", "qr-curated-header-line");
-  const curatedLabel = createEl(
-    "label",
-    "qr-quick-pick-label",
-    "Curated Archive (0 Species)",
-  );
-  curatedLabel.setAttribute("for", "qr-curated-select");
-  curatedLabelWrap.appendChild(curatedLabel);
-
+  // Optional My Herbarium Batch Loader (only shown when user has saved specimens)
+  const herbariumRow = createEl("div", "qr-herbarium-row");
+  herbariumRow.hidden = true;
   const herbariumBtnSlot = createEl("div", "qr-herbarium-slot");
-  curatedLabelWrap.appendChild(herbariumBtnSlot);
-  curatedSelectRow.appendChild(curatedLabelWrap);
-
-  const curatedSelect = document.createElement("select");
-  curatedSelect.id = "qr-curated-select";
-  curatedSelect.className = "qr-curated-select";
-  curatedSelect.setAttribute("aria-label", "Choose from all 50 curated Plantipedia species");
-  curatedSelect.addEventListener("change", () => {
-    const slug = String(curatedSelect.value || "").trim().toLowerCase();
-    const sp = speciesBySlug.get(slug);
-    if (sp) {
-      selectLocalSpecimen(sp);
-    }
-  });
-  curatedSelectRow.appendChild(curatedSelect);
-  selectorCard.appendChild(curatedSelectRow);
+  herbariumRow.appendChild(herbariumBtnSlot);
+  selectorCard.appendChild(herbariumRow);
 
   // Active Selection Summary + Add to Batch Queue Action
   const activeSummary = createEl("div", "qr-active-summary");
+  activeSummary.hidden = true;
   selectorCard.appendChild(activeSummary);
 
   controlsCol.appendChild(selectorCard);
 
   // 2. Customization Controls Card
-  const customCard = createEl("section", "qr-studio-panel glass-panel");
+  const customCard = createEl("section", "qr-studio-panel qr-studio-panel--design glass-panel");
   customCard.setAttribute("aria-label", "Plaque Customization Controls");
   const customHead = createEl("div", "qr-panel-header");
   customHead.appendChild(createEl("span", "qr-panel-step", "02 · PLAQUE DESIGN"));
@@ -436,7 +415,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   controlsCol.appendChild(customCard);
 
   // 3. Batch Print Queue Card (up to 12)
-  const queueCard = createEl("section", "qr-studio-panel glass-panel");
+  const queueCard = createEl("section", "qr-studio-panel qr-studio-panel--queue glass-panel");
   queueCard.setAttribute("aria-label", "A4 Batch Print Queue");
   const queueHead = createEl("div", "qr-panel-header qr-queue-header-row");
   const queueHeadLeft = createEl("div");
@@ -504,6 +483,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
 
   // Target URL verification bar
   const urlBar = createEl("div", "qr-url-verify-bar");
+  urlBar.hidden = true;
   const urlLabel = createEl("span", "qr-url-verify-label", "Encoded Destination URL");
   const urlValueRow = createEl("div", "qr-url-verify-row");
   const urlCode = createEl("code", "qr-url-verify-code", "");
@@ -525,6 +505,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
     "Download SVG",
   );
   downloadSvgBtn.type = "button";
+  downloadSvgBtn.disabled = true;
   downloadSvgBtn.addEventListener("click", () => {
     if (!studioState.activeSpecimen) return;
     try {
@@ -541,9 +522,11 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
     "Download PNG",
   );
   downloadPngBtn.type = "button";
+  downloadPngBtn.disabled = true;
   downloadPngBtn.addEventListener("click", async () => {
     if (!studioState.activeSpecimen || studioState.isExportingPng) return;
     studioState.isExportingPng = true;
+    downloadPngBtn.classList.add("is-busy");
     downloadPngBtn.disabled = true;
     downloadPngBtn.textContent = "Rendering PNG…";
     try {
@@ -553,8 +536,9 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
       showStatus(err?.message || "Failed to render high-res PNG.", true);
     } finally {
       studioState.isExportingPng = false;
-      downloadPngBtn.disabled = false;
+      downloadPngBtn.classList.remove("is-busy");
       downloadPngBtn.textContent = "Download PNG";
+      syncActionButtonsState();
     }
   });
 
@@ -564,7 +548,9 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
     "Print A4 Sheet",
   );
   printSingleOrBatchBtn.type = "button";
+  printSingleOrBatchBtn.disabled = true;
   printSingleOrBatchBtn.addEventListener("click", () => {
+    if (!studioState.activeSpecimen && studioState.batchQueue.length === 0) return;
     renderPrintSheet();
     requestAnimationFrame(() => {
       window.print();
@@ -632,33 +618,15 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
     }, 3800);
   }
 
-  function populateCuratedSelect() {
-    curatedSelect.replaceChildren();
-    curatedLabel.textContent = `Curated Archive (${list.length} Species)`;
-
-    const globalOpt = document.createElement("option");
-    globalOpt.value = "";
-    globalOpt.textContent =
-      studioState.activeSpecimen?.sourceType === "global"
-        ? `Active: ${studioState.activeSpecimen.commonName} (Global Server) — switch to curated…`
-        : "Select any curated monograph from catalog…";
-    globalOpt.disabled = true;
-    curatedSelect.appendChild(globalOpt);
-
-    list.forEach((sp) => {
-      const opt = document.createElement("option");
-      opt.value = sp.slug.toLowerCase();
-      opt.textContent = `${sp.commonName} — ${sp.scientificName}`;
-      curatedSelect.appendChild(opt);
-    });
-
+  function refreshHerbariumLoader() {
     herbariumBtnSlot.replaceChildren();
     const savedSlugs = getSavedSlugs().filter((s) => speciesBySlug.has(s));
+    herbariumRow.hidden = savedSlugs.length === 0;
     if (savedSlugs.length > 0) {
       const loadHerbBtn = createEl(
         "button",
         "qr-quick-chip is-herbarium-chip",
-        `Load Herbarium (${savedSlugs.length})`,
+        `Load My Herbarium (${savedSlugs.length}) to Queue`,
       );
       loadHerbBtn.type = "button";
       loadHerbBtn.addEventListener("click", () => {
@@ -693,7 +661,16 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
     list = Array.isArray(rawSpecies) ? rawSpecies.slice() : [];
     list.sort((a, b) => a.commonName.localeCompare(b.commonName));
     speciesBySlug = new Map(list.map((s) => [s.slug.toLowerCase(), s]));
-    populateCuratedSelect();
+    refreshHerbariumLoader();
+  }
+
+  function syncActionButtonsState() {
+    const hasSpecimen = Boolean(studioState.activeSpecimen);
+    const hasPrintable = hasSpecimen || studioState.batchQueue.length > 0;
+    downloadSvgBtn.disabled = !hasSpecimen;
+    downloadPngBtn.disabled = !hasSpecimen || studioState.isExportingPng;
+    printSingleOrBatchBtn.disabled = !hasPrintable;
+    batchPrintBtn.disabled = !hasPrintable;
   }
 
   function syncControlStates() {
@@ -711,18 +688,17 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
     const presetMeta = PLAQUE_PRESETS[studioState.preset] || PLAQUE_PRESETS.portrait;
     previewPresetReadout.textContent = presetMeta.label;
     dimPill.textContent = presetMeta.dimensionsLabel;
-
-    if (studioState.activeSpecimen?.sourceType === "local" && studioState.activeSpecimen?.slug) {
-      curatedSelect.value = studioState.activeSpecimen.slug;
-    } else {
-      curatedSelect.value = "";
-    }
+    syncActionButtonsState();
   }
 
   function renderActiveSummary() {
     activeSummary.replaceChildren();
     const sp = studioState.activeSpecimen;
-    if (!sp) return;
+    if (!sp) {
+      activeSummary.hidden = true;
+      return;
+    }
+    activeSummary.hidden = false;
 
     const info = createEl("div", "qr-active-info");
     if (sp.thumbnailUrl) {
@@ -780,17 +756,91 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
     activeSummary.appendChild(addBtn);
   }
 
+  function createPreviewEmptyState() {
+    const emptyWrap = createEl("div", "qr-preview-empty-state");
+    const emblemBox = createEl("div", "qr-preview-empty-emblem");
+    emblemBox.setAttribute("aria-hidden", "true");
+
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 64 64");
+    svg.setAttribute("width", "54");
+    svg.setAttribute("height", "54");
+    svg.setAttribute("fill", "none");
+
+    const ring = document.createElementNS(SVG_NS, "circle");
+    ring.setAttribute("cx", "32");
+    ring.setAttribute("cy", "32");
+    ring.setAttribute("r", "28");
+    ring.setAttribute("stroke", "currentColor");
+    ring.setAttribute("stroke-width", "1.3");
+    ring.setAttribute("stroke-dasharray", "3 3");
+    ring.setAttribute("opacity", "0.45");
+    svg.appendChild(ring);
+
+    const leafLeft = document.createElementNS(SVG_NS, "path");
+    leafLeft.setAttribute("d", "M32 45 C20 44 13 33 16 23 C24 25 30 33 32 45 Z");
+    leafLeft.setAttribute("stroke", "currentColor");
+    leafLeft.setAttribute("stroke-width", "1.6");
+    leafLeft.setAttribute("fill", "rgba(16, 185, 129, 0.14)");
+    svg.appendChild(leafLeft);
+
+    const leafRight = document.createElementNS(SVG_NS, "path");
+    leafRight.setAttribute("d", "M32 45 C44 44 51 33 48 23 C40 25 34 33 32 45 Z");
+    leafRight.setAttribute("stroke", "currentColor");
+    leafRight.setAttribute("stroke-width", "1.6");
+    leafRight.setAttribute("fill", "rgba(52, 211, 153, 0.18)");
+    svg.appendChild(leafRight);
+
+    const crownPetal = document.createElementNS(SVG_NS, "path");
+    crownPetal.setAttribute("d", "M32 39 C25 28 26 16 32 12 C38 16 39 28 32 39 Z");
+    crownPetal.setAttribute("stroke", "currentColor");
+    crownPetal.setAttribute("stroke-width", "1.6");
+    crownPetal.setAttribute("fill", "rgba(110, 231, 183, 0.18)");
+    svg.appendChild(crownPetal);
+
+    const stem = document.createElementNS(SVG_NS, "path");
+    stem.setAttribute("d", "M32 23 L32 49");
+    stem.setAttribute("stroke", "currentColor");
+    stem.setAttribute("stroke-width", "1.5");
+    stem.setAttribute("stroke-linecap", "round");
+    svg.appendChild(stem);
+
+    emblemBox.appendChild(svg);
+    emptyWrap.appendChild(emblemBox);
+
+    emptyWrap.appendChild(createEl("span", "qr-preview-empty-eyebrow", "READY TO COMPOSE"));
+    emptyWrap.appendChild(createEl("h3", "qr-preview-empty-title", "No Specimen Selected"));
+    emptyWrap.appendChild(
+      createEl(
+        "p",
+        "qr-preview-empty-copy",
+        "Search and select any local or global specimen on the left to generate its waterproof QR plaque.",
+      ),
+    );
+    return emptyWrap;
+  }
+
   function renderActivePreview() {
     previewMount.replaceChildren();
     const sp = studioState.activeSpecimen;
-    if (!sp) return;
+    if (!sp) {
+      previewMount.appendChild(createPreviewEmptyState());
+      urlBar.hidden = true;
+      urlCode.textContent = "";
+      openTargetLink.removeAttribute("href");
+      syncActionButtonsState();
+      return;
+    }
 
+    urlBar.hidden = false;
     const plaqueNode = createPlaqueDomElement(sp, getPlaqueOptions());
     previewMount.appendChild(plaqueNode);
 
     const fullUrl = buildSpecimenQrUrl(sp);
     urlCode.textContent = fullUrl;
     openTargetLink.href = fullUrl;
+    syncActionButtonsState();
   }
 
   function renderBatchQueue() {
@@ -804,11 +854,12 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
         createEl(
           "p",
           "qr-queue-empty",
-          "No tags queued yet. Select any local or global specimen above and click “+ Add to Batch Queue” (up to 12 tags per A4 print job). Printing with an empty queue outputs the active preview tag.",
+          "No tags queued yet. Select any local or global specimen and click “+ Add to Batch Queue” (up to 12 tags per A4 print job). Printing with an empty queue outputs the active preview tag.",
         ),
       );
       batchPrintBtn.textContent = "Print Active Tag on A4";
       renderActiveSummary();
+      syncActionButtonsState();
       return;
     }
 
@@ -858,6 +909,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
     });
 
     renderActiveSummary();
+    syncActionButtonsState();
   }
 
   function renderPrintSheet() {
@@ -1297,11 +1349,6 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   // ---------------- Initial Hydration & URL Pre-Selection ----------------
   hydrateSpeciesCatalog(speciesIndex);
 
-  const initialDefault = speciesBySlug.get("mango") || list[0] || null;
-  if (initialDefault) {
-    studioState.activeSpecimen = buildLocalSpecimenRecord(initialDefault);
-  }
-
   const params = new URLSearchParams(window.location.search);
   const paramSlug = String(params.get("species") || params.get("id") || "").trim().toLowerCase();
   const paramGlobalQ = normalizeGlobalQuery(params.get("q") || params.get("taxon") || "");
@@ -1317,18 +1364,14 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   } else if (paramGlobalQ) {
     searchInput.value = paramGlobalQ;
     triggerGlobalSpecimenFetch(paramGlobalQ);
-  } else if (initialDefault) {
-    enrichLocalSpecimen(studioState.activeSpecimen);
   } else if (list.length === 0) {
     // Defensive fallback if router bootstrapped without speciesIndex
     fetchDataset("speciesIndex")
       .then((payload) => {
         if (Array.isArray(payload?.species) && payload.species.length > 0) {
           hydrateSpeciesCatalog(payload.species);
-          const fallbackSp =
-            (paramSlug && speciesBySlug.get(paramSlug)) || speciesBySlug.get("mango") || list[0];
-          if (fallbackSp && !studioState.activeSpecimen) {
-            selectLocalSpecimen(fallbackSp);
+          if (paramSlug && speciesBySlug.has(paramSlug) && !studioState.activeSpecimen) {
+            selectLocalSpecimen(speciesBySlug.get(paramSlug));
           } else {
             syncControlStates();
           }
