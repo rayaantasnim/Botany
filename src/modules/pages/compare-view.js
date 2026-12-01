@@ -17,6 +17,7 @@ import {
 import { resolveRootPath } from "../../core/bootstrap/router.js";
 import { applyCompareSeo } from "../utils/seo.js";
 import {
+  clearCachedGlobalMonograph,
   fetchFromGlobalBotanicalServer,
   getCachedGlobalMonograph,
   normalizeGlobalQuery,
@@ -585,6 +586,22 @@ export function renderCompareWorkspace(mountEl, { pageData, speciesIndex }) {
           }
           statusEl.appendChild(badge);
 
+          if (st.loadedFromCache) {
+            const cacheBadge = createEl("span", "gbs-cached-badge", "⚡ Cached Locally");
+            cacheBadge.title = "Loaded from local browser storage (0ms network delay)";
+            statusEl.appendChild(cacheBadge);
+
+            const refreshBtn = createEl("button", "gbs-refresh-live-btn", "↻ Refresh Live");
+            refreshBtn.type = "button";
+            refreshBtn.addEventListener("click", () => {
+              const targetQ = st.globalQuery || st.verifiedPlant?.scientificName || st.verifiedPlant?.query || "";
+              clearCachedGlobalMonograph(targetQ, lockedLang, st.verifiedPlant?.taxonIds);
+              st.loadedFromCache = false;
+              triggerInlineGlobalFetch(targetQ, { forceRefresh: true });
+            });
+            statusEl.appendChild(refreshBtn);
+          }
+
           if (st.verifiedPlant.autoCorrectedFrom) {
             const correctedLabel =
               st.verifiedPlant.correctedTaxonLabel ||
@@ -708,7 +725,7 @@ export function renderCompareWorkspace(mountEl, { pageData, speciesIndex }) {
         syncCompareUrlParams();
       }
 
-      async function triggerInlineGlobalFetch(rawQueryValue) {
+      async function triggerInlineGlobalFetch(rawQueryValue, { forceRefresh = false } = {}) {
         if (isInlineFetching) return;
         const query = normalizeGlobalQuery(rawQueryValue ?? inputEl.value);
         if (query.length < 2) {
@@ -729,28 +746,34 @@ export function renderCompareWorkspace(mountEl, { pageData, speciesIndex }) {
         st.globalQuery = query;
         st.inputLang = lockedLang;
         st.verifiedPlant = null;
+        st.loadedFromCache = false;
         inputEl.value = query;
         syncClearButton();
         syncStatusBadge();
 
-        const cached = getCachedGlobalMonograph(query, lockedLang);
-        if (cached) {
-          st.verifiedPlant = cached;
-          inputEl.value =
-            lockedLang === "bn" && cached.commonNameBn
-              ? cached.commonNameBn
-              : cached.commonName || query;
-          syncClearButton();
-          syncStatusBadge();
-          validateSelection();
-          syncCompareUrlParams();
-          if (side === "left" && !isPanelReady("right")) {
-            const rightInput = document.getElementById("right-specimen-input");
-            if (rightInput) {
-              requestAnimationFrame(() => rightInput.focus({ preventScroll: true }));
+        if (!forceRefresh) {
+          const cached = getCachedGlobalMonograph(query, lockedLang);
+          if (cached) {
+            st.verifiedPlant = cached;
+            st.loadedFromCache = true;
+            inputEl.value =
+              lockedLang === "bn" && cached.commonNameBn
+                ? cached.commonNameBn
+                : cached.commonName || query;
+            syncClearButton();
+            syncStatusBadge();
+            validateSelection();
+            syncCompareUrlParams();
+            if (side === "left" && !isPanelReady("right")) {
+              const rightInput = document.getElementById("right-specimen-input");
+              if (rightInput) {
+                requestAnimationFrame(() => rightInput.focus({ preventScroll: true }));
+              }
             }
+            return;
           }
-          return;
+        } else {
+          clearCachedGlobalMonograph(query, lockedLang);
         }
 
         isInlineFetching = true;
@@ -764,7 +787,12 @@ export function renderCompareWorkspace(mountEl, { pageData, speciesIndex }) {
           queryLabel: query,
           compact: true,
           work: ({ signal, onRetry }) =>
-            fetchFromGlobalBotanicalServer(query, { signal, onRetry, targetLang: lockedLang }),
+            fetchFromGlobalBotanicalServer(query, {
+              signal,
+              onRetry,
+              targetLang: lockedLang,
+              forceRefresh,
+            }),
           onAbort: () => {
             telemetrySlot.replaceChildren();
             telemetrySlot.hidden = true;
@@ -782,6 +810,7 @@ export function renderCompareWorkspace(mountEl, { pageData, speciesIndex }) {
           st.mode = "local";
           st.globalQuery = "";
           st.verifiedPlant = null;
+          st.loadedFromCache = false;
           inputEl.value = query;
           syncClearButton();
           syncStatusBadge();
@@ -804,6 +833,7 @@ export function renderCompareWorkspace(mountEl, { pageData, speciesIndex }) {
           st.globalQuery = query;
           st.inputLang = lockedLang;
           st.verifiedPlant = res.monograph;
+          st.loadedFromCache = Boolean(res.fromCache);
           inputEl.value =
             lockedLang === "bn" && res.monograph.commonNameBn
               ? res.monograph.commonNameBn
@@ -1278,12 +1308,14 @@ export function renderCompareWorkspace(mountEl, { pageData, speciesIndex }) {
       failedReason: failedReasonParam || "invalid",
     };
   } else if (initialLeftGlobal) {
+    const cachedLeft = getCachedGlobalMonograph(initialLeftGlobal, initialLeftLang);
     panelState.left = {
       mode: "global",
       slug: "",
       globalQuery: initialLeftGlobal,
       inputLang: initialLeftLang,
-      verifiedPlant: getCachedGlobalMonograph(initialLeftGlobal, initialLeftLang),
+      verifiedPlant: cachedLeft,
+      loadedFromCache: Boolean(cachedLeft),
     };
   } else if (initialA && speciesBySlug.has(initialA)) {
     panelState.left = {
@@ -1305,12 +1337,14 @@ export function renderCompareWorkspace(mountEl, { pageData, speciesIndex }) {
       failedReason: failedReasonParam || "invalid",
     };
   } else if (initialRightGlobal) {
+    const cachedRight = getCachedGlobalMonograph(initialRightGlobal, initialRightLang);
     panelState.right = {
       mode: "global",
       slug: "",
       globalQuery: initialRightGlobal,
       inputLang: initialRightLang,
-      verifiedPlant: getCachedGlobalMonograph(initialRightGlobal, initialRightLang),
+      verifiedPlant: cachedRight,
+      loadedFromCache: Boolean(cachedRight),
     };
   } else if (
     initialB &&

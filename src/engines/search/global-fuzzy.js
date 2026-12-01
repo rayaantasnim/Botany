@@ -17,7 +17,7 @@ import {
   normalizeSearchText,
 } from "./fuzzy-matcher.js";
 
-const GLOBAL_FUZZY_TIMEOUT_MS = 4000;
+const GLOBAL_FUZZY_TIMEOUT_MS = 3500;
 const BENGALI_CHAR_RE = /[\u0980-\u09FF]/;
 const GRAPHEME_SEGMENTER =
   typeof Intl !== "undefined" && typeof Intl.Segmenter === "function"
@@ -73,17 +73,31 @@ function sliceGraphemePrefix(text, ratio = 0.6, minGraphemes = 3) {
   return firstWord.slice(0, Math.max(minGraphemes, Math.floor(firstWord.length * ratio)));
 }
 
-async function fetchJsonBounded(url, signal) {
-  const response = await fetch(url, {
-    method: "GET",
-    mode: "cors",
-    headers: { Accept: "application/json" },
-    signal,
-  });
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
+async function fetchJsonBounded(url, signal, timeoutMs = GLOBAL_FUZZY_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const onParentAbort = () => controller.abort();
+  if (signal) {
+    if (signal.aborted) {
+      throw new DOMException("Aborted", "AbortError");
+    }
+    signal.addEventListener("abort", onParentAbort, { once: true });
   }
-  return response.json();
+  const timerId = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      method: "GET",
+      mode: "cors",
+      headers: { Accept: "application/json" },
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    return await response.json();
+  } finally {
+    clearTimeout(timerId);
+    if (signal) signal.removeEventListener("abort", onParentAbort);
+  }
 }
 
 async function queryInatAutocomplete(query, locale, signal, perPage = 5) {

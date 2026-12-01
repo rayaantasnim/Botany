@@ -5,9 +5,32 @@
 
 import { getSpeciesIndex } from "../../core/bootstrap/state.js";
 import { resolveRootPath } from "../../core/bootstrap/router.js";
-import { renderSearchSuggestionNodes } from "../../modules/utils/templates.js";
+import {
+  renderRecentSearchesSection,
+  renderSearchSuggestionNodes,
+} from "../../modules/utils/templates.js";
 import { bindGlobalImageFallbackHandler } from "../../core/compilers/navbar-compiler.js";
-import { searchSpeciesFuzzy } from "./fuzzy-matcher.js";
+import { recordRecentSearch, searchSpeciesFuzzy } from "./fuzzy-matcher.js";
+
+const BENGALI_SCRIPT_RE = /[\u0980-\u09FF]/;
+
+function recordSelectionFromLink(linkEl) {
+  if (!linkEl) return;
+  const slug = linkEl.dataset.speciesSlug || "";
+  const nameEn = linkEl.dataset.nameEn || "";
+  const nameBn = linkEl.dataset.nameBn || "";
+  const scientificName = linkEl.dataset.sci || "";
+  const sourceType = linkEl.dataset.sourceType === "global" ? "global" : "local";
+  const url = linkEl.dataset.appUrl || "";
+  recordRecentSearch({
+    id: slug,
+    nameEn,
+    nameBn,
+    scientificName,
+    sourceType,
+    url,
+  });
+}
 
 function bindLiveSpeciesSearch(config) {
   const form = document.getElementById(config.formId);
@@ -34,7 +57,17 @@ function bindLiveSpeciesSearch(config) {
 
     if (!q) {
       currentMatches = [];
-      hideSuggestions();
+      activeIndex = -1;
+      const shown = renderRecentSearchesSection(suggestionsEl, {
+        speciesIndex: getSpeciesIndex(),
+        itemVariant: config.itemVariant || "home",
+        resolveHref: resolveRootPath,
+        onClear: hideSuggestions,
+        onSelect: (item) => recordRecentSearch(item),
+      });
+      if (!shown) {
+        hideSuggestions();
+      }
       return;
     }
 
@@ -66,8 +99,22 @@ function bindLiveSpeciesSearch(config) {
     }
   }
 
-  function navigateToSpecies(slug) {
-    window.location.href = resolveRootPath(`./plant/?species=${encodeURIComponent(slug)}`);
+  function navigateToSpecies(plantOrSlug) {
+    const plant =
+      typeof plantOrSlug === "object" && plantOrSlug !== null
+        ? plantOrSlug
+        : { slug: plantOrSlug };
+    const slug = String(plant.slug || "").trim();
+    const appUrl = `./plant/?species=${encodeURIComponent(slug)}`;
+    recordRecentSearch({
+      id: slug,
+      nameEn: plant.commonName || "",
+      nameBn: plant.commonNameBn || plant.bengaliName || "",
+      scientificName: plant.scientificName || "",
+      sourceType: "local",
+      url: appUrl,
+    });
+    window.location.href = resolveRootPath(appUrl);
   }
 
   input.addEventListener("input", () => {
@@ -75,8 +122,13 @@ function bindLiveSpeciesSearch(config) {
   });
 
   input.addEventListener("focus", () => {
-    if (input.value.trim()) {
-      renderSuggestions(input.value);
+    renderSuggestions(input.value);
+  });
+
+  suggestionsEl.addEventListener("click", (e) => {
+    const optionEl = e.target.closest('a[role="option"]');
+    if (optionEl) {
+      recordSelectionFromLink(optionEl);
     }
   });
 
@@ -104,6 +156,7 @@ function bindLiveSpeciesSearch(config) {
       optionItems[activeIndex]
     ) {
       e.preventDefault();
+      recordSelectionFromLink(optionItems[activeIndex]);
       window.location.href = optionItems[activeIndex].href;
     }
   });
@@ -112,8 +165,8 @@ function bindLiveSpeciesSearch(config) {
     clearBtn.addEventListener("click", () => {
       input.value = "";
       clearBtn.hidden = true;
-      hideSuggestions();
       input.focus();
+      renderSuggestions("");
     });
   }
 
@@ -121,6 +174,7 @@ function bindLiveSpeciesSearch(config) {
     e.preventDefault();
     const optionItems = getOptionItems();
     if (activeIndex >= 0 && optionItems[activeIndex]) {
+      recordSelectionFromLink(optionItems[activeIndex]);
       window.location.href = optionItems[activeIndex].href;
       return;
     }
@@ -131,11 +185,20 @@ function bindLiveSpeciesSearch(config) {
     }
     const matches = searchSpeciesFuzzy(getSpeciesIndex(), q, { limit: 5 });
     if (matches.length === 1) {
-      navigateToSpecies(matches[0].item.slug);
+      navigateToSpecies(matches[0].item);
       return;
     }
     if (q) {
-      window.location.href = resolveRootPath(`./species/?q=${encodeURIComponent(q)}`);
+      const appUrl = `./species/?q=${encodeURIComponent(q)}`;
+      recordRecentSearch({
+        id: q.toLowerCase(),
+        nameEn: BENGALI_SCRIPT_RE.test(q) ? "" : q,
+        nameBn: BENGALI_SCRIPT_RE.test(q) ? q : "",
+        scientificName: "",
+        sourceType: "global",
+        url: appUrl,
+      });
+      window.location.href = resolveRootPath(appUrl);
     }
   });
 

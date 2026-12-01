@@ -42,6 +42,7 @@ import { renderCompareWorkspace } from "../../modules/pages/compare-view.js";
 import { renderCompareResultWorkspace } from "../../modules/pages/compare-result-view.js";
 import { renderServicesPortal } from "../../modules/pages/services-controller.js";
 import { renderSourcesPortal } from "../../modules/pages/sources-view.js";
+import { renderQrStudio } from "../../modules/pages/qr-studio-view.js";
 import { animateHydratedSection, refreshScrollTriggers } from "../telemetry/animations.js";
 import { initNavigationInteractions } from "../../engines/search/navigation.js";
 
@@ -251,6 +252,14 @@ const SECTION_REGISTRY = {
     optionalDatasets: ["speciesIndex"],
     render: (el, dataMap) => {
       renderSourcesPortal(el, {
+        speciesIndex: dataMap.get("speciesIndex")?.data || [],
+      });
+    },
+  },
+  "qr-studio": {
+    datasets: ["speciesIndex"],
+    render: (el, dataMap) => {
+      renderQrStudio(el, {
         speciesIndex: dataMap.get("speciesIndex")?.data || [],
       });
     },

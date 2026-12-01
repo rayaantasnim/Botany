@@ -15,7 +15,9 @@ export {
 
 export {
   getCachedGlobalMonograph,
+  hasCachedGlobalTaxon,
   setCachedGlobalMonograph,
+  clearCachedGlobalMonograph,
   fetchFromGlobalBotanicalServer,
 } from "./gbs-client.js";
 

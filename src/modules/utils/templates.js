@@ -6,7 +6,12 @@
 
 import { createBookmarkButton } from "./herbarium.js";
 import { resolveRootPath } from "../../core/bootstrap/router.js";
-import { setHighlightedContent } from "../../engines/search/fuzzy-matcher.js";
+import {
+  clearRecentSearches,
+  getRecentSearches,
+  setHighlightedContent,
+} from "../../engines/search/fuzzy-matcher.js";
+import { hasCachedGlobalTaxon } from "../../engines/global-server/global-botanical-server.js";
 import {
   buildHomeTelemetryStats,
   createTelemetryStatsGrid,
@@ -1385,12 +1390,23 @@ export function renderHighlightsSection(mountEl, { sectionData }) {
   mountEl.replaceChildren(wrapper);
 }
 
+const BENGALI_CHAR_RE = /[\u0980-\u09FF]/;
+
 export function createGlobalServerCtaNode(query) {
   const cleanQuery = String(query || "").trim();
+  const appUrl = `./plant/live/?q=${encodeURIComponent(cleanQuery)}`;
   const cta = document.createElement("a");
-  cta.href = resolveRootPath(`./plant/live/?q=${encodeURIComponent(cleanQuery)}`);
+  cta.href = resolveRootPath(appUrl);
   cta.className = "global-server-cta-item";
   cta.setAttribute("role", "option");
+  cta.dataset.sourceType = "global";
+  cta.dataset.speciesSlug = cleanQuery.toLowerCase();
+  if (BENGALI_CHAR_RE.test(cleanQuery)) {
+    cta.dataset.nameBn = cleanQuery;
+  } else {
+    cta.dataset.nameEn = cleanQuery;
+  }
+  cta.dataset.appUrl = appUrl;
 
   const label = createEl(
     "span",
@@ -1403,6 +1419,177 @@ export function createGlobalServerCtaNode(query) {
   cta.appendChild(label);
   cta.appendChild(arrow);
   return cta;
+}
+
+function buildRecentSearchTitle(item) {
+  const en = String(item.nameEn || "").trim();
+  const bn = String(item.nameBn || "").trim();
+  const sci = String(item.scientificName || "").trim();
+  if (en && bn && en.toLowerCase() !== bn.toLowerCase()) {
+    return `${en} (${bn})`;
+  }
+  return bn || en || sci || item.id || "Unknown specimen";
+}
+
+function buildRecentItemAppUrl(item) {
+  const rawUrl = String(item?.url || "").trim();
+  if (rawUrl && /^\.\//.test(rawUrl)) {
+    return rawUrl;
+  }
+  if (item?.sourceType === "local" && item.id) {
+    return `./plant/?species=${encodeURIComponent(item.id)}`;
+  }
+  const target = item?.scientificName || item?.nameEn || item?.nameBn || item?.id || "";
+  if (target) {
+    return `./plant/live/?q=${encodeURIComponent(target)}`;
+  }
+  return "./species/";
+}
+
+/**
+ * Renders the Recent 5 Searches dropdown block (bilingual EN/বাংলা) inside a suggestion container.
+ */
+export function renderRecentSearchesSection(
+  container,
+  {
+    speciesIndex = [],
+    itemVariant = "nav",
+    resolveHref = resolveRootPath,
+    onClear,
+    onSelect,
+  } = {},
+) {
+  if (!container) return false;
+  const recent = getRecentSearches();
+  if (!recent.length) {
+    container.replaceChildren();
+    container.hidden = true;
+    return false;
+  }
+
+  const fragment = document.createDocumentFragment();
+  const header = createEl("div", "recent-searches-header");
+  const title = createEl(
+    "span",
+    "recent-searches-title",
+    "🕒 Recent Searches · সাম্প্রতিক অনুসন্ধান",
+  );
+  const clearBtn = createEl("button", "recent-searches-clear-btn", "Clear");
+  clearBtn.type = "button";
+  clearBtn.setAttribute("aria-label", "Clear recent searches");
+  clearBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    clearRecentSearches();
+    if (typeof onClear === "function") {
+      onClear();
+    } else {
+      container.replaceChildren();
+      container.hidden = true;
+    }
+  });
+  header.appendChild(title);
+  header.appendChild(clearBtn);
+  fragment.appendChild(header);
+
+  const localMap = new Map();
+  if (Array.isArray(speciesIndex)) {
+    speciesIndex.forEach((sp) => {
+      if (sp?.slug) localMap.set(String(sp.slug).toLowerCase(), sp);
+    });
+  }
+
+  recent.forEach((item, idx) => {
+    const appUrl = buildRecentItemAppUrl(item);
+    const link = document.createElement("a");
+    link.href = sanitizeUrl(resolveHref(appUrl), resolveHref("./species/"));
+    link.setAttribute("role", "option");
+    link.dataset.recentIdx = String(idx);
+    link.dataset.sourceType = item.sourceType || "local";
+    link.dataset.speciesSlug = item.id || "";
+    link.dataset.nameEn = item.nameEn || "";
+    link.dataset.nameBn = item.nameBn || "";
+    link.dataset.sci = item.scientificName || "";
+    link.dataset.appUrl = appUrl;
+
+    const matchedLocal =
+      item.sourceType === "local" ? localMap.get(String(item.id || "").toLowerCase()) : null;
+    const isHome = itemVariant === "home";
+    link.className = isHome
+      ? "suggestion-row recent-search-item"
+      : "nav-suggestion-item recent-search-item";
+
+    const leftWrap = createEl("div", isHome ? "suggestion-left-wrap" : "nav-suggestion-left");
+    const thumbSrc = matchedLocal?.thumbnailUrl || matchedLocal?.image?.imageUrl || "";
+    if (thumbSrc) {
+      const thumb = buildImageElement(
+        thumbSrc,
+        item.nameEn || item.scientificName || item.id,
+        item.nameEn || item.id,
+      );
+      thumb.className = isHome ? "suggestion-thumb" : "nav-suggestion-thumb";
+      leftWrap.appendChild(thumb);
+    } else {
+      const iconBox = createEl(
+        "span",
+        "nav-suggestion-global-icon",
+        item.sourceType === "local" ? "🌿" : "🌐",
+      );
+      iconBox.setAttribute("aria-hidden", "true");
+      leftWrap.appendChild(iconBox);
+    }
+
+    const textCol = document.createElement("div");
+    const mainEl = createEl(
+      "span",
+      isHome ? "suggestion-main" : "nav-suggestion-title",
+      buildRecentSearchTitle(item),
+    );
+    const subLabel =
+      item.scientificName ||
+      (item.sourceType === "global"
+        ? "Global Botanical Server · Live Query"
+        : "Curated Monograph");
+    const sciEl = createEl(
+      "span",
+      isHome ? "suggestion-sci" : "nav-suggestion-sci",
+      subLabel,
+    );
+    textCol.appendChild(mainEl);
+    textCol.appendChild(sciEl);
+    leftWrap.appendChild(textCol);
+    link.appendChild(leftWrap);
+
+    const rightCol = createEl("div", "nav-suggestion-right");
+    const badge = createEl("span", "recent-source-badge");
+    if (item.sourceType === "local") {
+      badge.classList.add("is-local");
+      badge.textContent = "Local";
+    } else {
+      const isCached = hasCachedGlobalTaxon(
+        item.scientificName || item.nameEn || item.nameBn || item.id,
+      );
+      if (isCached) {
+        badge.classList.add("is-cached");
+        badge.textContent = "⚡ Cached";
+      } else {
+        badge.classList.add("is-global");
+        badge.textContent = "Global";
+      }
+    }
+    rightCol.appendChild(badge);
+    link.appendChild(rightCol);
+
+    if (typeof onSelect === "function") {
+      link.addEventListener("click", () => onSelect(item));
+    }
+
+    fragment.appendChild(link);
+  });
+
+  container.replaceChildren(fragment);
+  container.hidden = false;
+  return true;
 }
 
 /**
@@ -1437,12 +1624,19 @@ export function renderSearchSuggestionNodes(container, matches, emptyQuery, item
   matches.forEach((entry, idx) => {
     const plant = entry?.item || entry;
     const isFuzzy = Boolean(entry?.isFuzzy);
+    const bnName = plant.commonNameBn || plant.bengaliName || "";
+    const appUrl = `./plant/?species=${encodeURIComponent(plant.slug)}`;
 
     const link = document.createElement("a");
-    link.href = resolveRootPath(`./plant/?species=${encodeURIComponent(plant.slug)}`);
+    link.href = resolveRootPath(appUrl);
     link.setAttribute("role", "option");
+    link.dataset.sourceType = "local";
+    link.dataset.speciesSlug = plant.slug || "";
+    link.dataset.nameEn = plant.commonName || "";
+    link.dataset.nameBn = bnName;
+    link.dataset.sci = plant.scientificName || "";
+    link.dataset.appUrl = appUrl;
 
-    const bnName = plant.commonNameBn || plant.bengaliName || "";
     const commonLabel = bnName
       ? `${plant.commonName} (${bnName})`
       : plant.commonName;

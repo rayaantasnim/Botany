@@ -622,7 +622,15 @@ function buildSpecimenPlateFigure(plant, plateCfg = {}) {
 
 export function renderPlantMonograph(
   mountEl,
-  { pageData, speciesIndex, plant, requestedSlug, glossaryData },
+  {
+    pageData,
+    speciesIndex,
+    plant,
+    requestedSlug,
+    glossaryData,
+    isCachedLocally = false,
+    onRefreshLive = null,
+  },
 ) {
   if (!mountEl || !pageData) return;
 
@@ -740,6 +748,25 @@ export function renderPlantMonograph(
     badgeRow.appendChild(
       createEl("span", "global-flora-badge", plant.sourceBadge || "GLOBAL FLORA INDEX"),
     );
+    if (isCachedLocally) {
+      const cacheBadge = createEl("span", "gbs-cached-badge", "⚡ Cached Locally");
+      cacheBadge.title = "Rendered instantly from local browser storage (0ms network delay)";
+      badgeRow.appendChild(cacheBadge);
+      if (typeof onRefreshLive === "function") {
+        const refreshBtn = createEl("button", "gbs-refresh-live-btn", "↻ Refresh Live");
+        refreshBtn.type = "button";
+        refreshBtn.setAttribute(
+          "aria-label",
+          `Clear cached entry for ${plant.commonName} and fetch fresh live data`,
+        );
+        refreshBtn.addEventListener("click", () => {
+          refreshBtn.disabled = true;
+          refreshBtn.textContent = "↻ Refreshing…";
+          onRefreshLive();
+        });
+        badgeRow.appendChild(refreshBtn);
+      }
+    }
     titleBlock.appendChild(badgeRow);
 
     if (plant.autoCorrectedFrom) {

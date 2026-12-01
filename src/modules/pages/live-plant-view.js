@@ -2,6 +2,7 @@ import { createEl } from "../utils/templates.js";
 import { resolveRootPath } from "../../core/bootstrap/router.js";
 import { renderPlantMonograph } from "./plant-monograph.js";
 import {
+  clearCachedGlobalMonograph,
   fetchFromGlobalBotanicalServer,
   getCachedGlobalMonograph,
   normalizeGlobalQuery,
@@ -16,6 +17,23 @@ import {
   initGlobalAnimations,
   refreshScrollTriggers,
 } from "../../core/telemetry/animations.js";
+import { recordRecentSearch } from "../../engines/search/fuzzy-matcher.js";
+
+function recordLiveRecentTaxon(monograph, query) {
+  if (!monograph) return;
+  const target = String(monograph.scientificName || query || "").trim();
+  const appUrl = target
+    ? `./plant/live/?q=${encodeURIComponent(target)}`
+    : "./plant/live/";
+  recordRecentSearch({
+    id: target.toLowerCase(),
+    nameEn: monograph.commonName || query || "",
+    nameBn: monograph.commonNameBn || monograph.bengaliName || "",
+    scientificName: monograph.scientificName || "",
+    sourceType: "global",
+    url: appUrl,
+  });
+}
 
 function renderLiveQueryPrompt(mountEl, { initialQuery = "", aborted = false } = {}) {
   try {
@@ -145,63 +163,88 @@ export async function renderLiveMonographView(mountEl, { pageData, speciesIndex,
   const isEmbed =
     params.get("embed") === "true" ||
     document.body.classList.contains("is-embed");
-  const isCachedFlag = params.get("cached") === "1";
+  const forceRefreshParam = params.get("refresh") === "1";
 
   if (!rawQuery) {
     renderLiveQueryPrompt(mountEl);
     return;
   }
 
-  // If pre-fetched & validated by Compare View (or already cached in sessionStorage), render immediately
-  const cachedPlant = getCachedGlobalMonograph(rawQuery, preferredLang);
-  if (cachedPlant && isCachedFlag) {
-    renderPlantMonograph(mountEl, {
-      pageData,
-      speciesIndex,
-      plant: cachedPlant,
-      requestedSlug: rawQuery,
-      glossaryData,
+  async function fetchAndRenderLive({ forceRefresh = false } = {}) {
+    if (forceRefresh) {
+      clearCachedGlobalMonograph(rawQuery, preferredLang);
+    }
+
+    const hostShell = createEl("div", "detail-container gbs-live-telemetry-host");
+    mountEl.replaceChildren(hostShell);
+
+    const outcome = await runGlobalServerTelemetry({
+      container: hostShell,
+      queryLabel: rawQuery,
+      work: ({ signal, onRetry }) =>
+        fetchFromGlobalBotanicalServer(rawQuery, {
+          signal,
+          onRetry,
+          targetLang: preferredLang,
+          forceRefresh,
+        }),
+      onAbort: () => {
+        renderLiveQueryPrompt(mountEl, { initialQuery: rawQuery, aborted: true });
+      },
     });
-    initGlobalAnimations();
-    refreshScrollTriggers();
-    return;
+
+    if (outcome.aborted) {
+      return;
+    }
+
+    const res = outcome.result;
+    if (res?.ok && res.monograph) {
+      if (!isEmbed) {
+        recordLiveRecentTaxon(res.monograph, rawQuery);
+      }
+      renderPlantMonograph(mountEl, {
+        pageData,
+        speciesIndex,
+        plant: res.monograph,
+        requestedSlug: rawQuery,
+        glossaryData,
+        isCachedLocally: Boolean(res.fromCache),
+        onRefreshLive: () => fetchAndRenderLive({ forceRefresh: true }),
+      });
+      initGlobalAnimations();
+      refreshScrollTriggers();
+      return;
+    }
+
+    const failureReason = res?.reason || "invalid";
+    if (isEmbed) {
+      renderEmbedErrorNotice(mountEl, failureReason, rawQuery);
+    } else {
+      redirectToSmart404(failureReason, rawQuery);
+    }
   }
 
-  const hostShell = createEl("div", "detail-container gbs-live-telemetry-host");
-  mountEl.replaceChildren(hostShell);
-
-  const outcome = await runGlobalServerTelemetry({
-    container: hostShell,
-    queryLabel: rawQuery,
-    work: ({ signal, onRetry }) =>
-      fetchFromGlobalBotanicalServer(rawQuery, { signal, onRetry, targetLang: preferredLang }),
-    onAbort: () => {
-      renderLiveQueryPrompt(mountEl, { initialQuery: rawQuery, aborted: true });
-    },
-  });
-
-  if (outcome.aborted) {
-    return;
+  // Zero-Requery Persistent Local Cache: render immediately at 0ms without network requests
+  if (!forceRefreshParam) {
+    const cachedPlant = getCachedGlobalMonograph(rawQuery, preferredLang);
+    if (cachedPlant) {
+      if (!isEmbed) {
+        recordLiveRecentTaxon(cachedPlant, rawQuery);
+      }
+      renderPlantMonograph(mountEl, {
+        pageData,
+        speciesIndex,
+        plant: cachedPlant,
+        requestedSlug: rawQuery,
+        glossaryData,
+        isCachedLocally: true,
+        onRefreshLive: () => fetchAndRenderLive({ forceRefresh: true }),
+      });
+      initGlobalAnimations();
+      refreshScrollTriggers();
+      return;
+    }
   }
 
-  const res = outcome.result;
-  if (res?.ok && res.monograph) {
-    renderPlantMonograph(mountEl, {
-      pageData,
-      speciesIndex,
-      plant: res.monograph,
-      requestedSlug: rawQuery,
-      glossaryData,
-    });
-    initGlobalAnimations();
-    refreshScrollTriggers();
-    return;
-  }
-
-  const failureReason = res?.reason || "invalid";
-  if (isEmbed) {
-    renderEmbedErrorNotice(mountEl, failureReason, rawQuery);
-  } else {
-    redirectToSmart404(failureReason, rawQuery);
-  }
+  await fetchAndRenderLive({ forceRefresh: forceRefreshParam });
 }

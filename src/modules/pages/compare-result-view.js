@@ -14,6 +14,7 @@ import {
   extractPlantTelemetryStats,
 } from "../../core/telemetry/telemetry-stats.js";
 import {
+  clearCachedGlobalMonograph,
   fetchFromGlobalBotanicalServer,
   getCachedGlobalMonograph,
   normalizeGlobalQuery,
@@ -329,8 +330,8 @@ function buildTopHeader(parsed, leftPlant, rightPlant) {
   return header;
 }
 
-function buildHeroCard(spec, sideLabel) {
-  const { plant, lang = "en" } = spec;
+function buildHeroCard(spec, sideLabel, onRefreshLive = null) {
+  const { plant, lang = "en", isCachedLocally = false } = spec;
   const isBnSlot = lang === "bn";
   const displayName = getSlotDisplayName(plant, lang);
   const card = createEl("article", `compare-hero-card compare-hero-card--${spec.side}`);
@@ -371,6 +372,21 @@ function buildHeroCard(spec, sideLabel) {
   metaRow.appendChild(createEl("span", "compare-category-pill", plant.category || (isBnSlot ? "উদ্ভিদ ট্যাক্সন" : "Botanical Taxon")));
   if (plant.specimenId) {
     metaRow.appendChild(createEl("span", "compare-id-mono", plant.specimenId));
+  }
+  if (plant.isGlobalLive && isCachedLocally) {
+    const cacheBadge = createEl("span", "gbs-cached-badge", "⚡ Cached Locally");
+    cacheBadge.title = "Loaded directly from local browser storage (0ms network delay)";
+    metaRow.appendChild(cacheBadge);
+    if (typeof onRefreshLive === "function") {
+      const refreshBtn = createEl("button", "gbs-refresh-live-btn", "↻ Refresh Live");
+      refreshBtn.type = "button";
+      refreshBtn.addEventListener("click", () => {
+        refreshBtn.disabled = true;
+        refreshBtn.textContent = "↻ Refreshing…";
+        onRefreshLive(spec);
+      });
+      metaRow.appendChild(refreshBtn);
+    }
   }
   body.appendChild(metaRow);
 
@@ -1010,16 +1026,45 @@ export async function renderCompareResultWorkspace(
 
   let leftPlant = null;
   let rightPlant = null;
+  let leftIsCached = false;
+  let rightIsCached = false;
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const forceRefreshSide = urlParams.get("refreshSide") || "";
 
   try {
     const uncachedGlobals = [];
     if (parsed.leftType === "global") {
-      leftPlant = getCachedGlobalMonograph(parsed.left, parsed.leftLang);
-      if (!leftPlant) uncachedGlobals.push({ side: "left", query: parsed.left, lang: parsed.leftLang });
+      if (forceRefreshSide === "left") {
+        clearCachedGlobalMonograph(parsed.left, parsed.leftLang);
+      } else {
+        leftPlant = getCachedGlobalMonograph(parsed.left, parsed.leftLang);
+        leftIsCached = Boolean(leftPlant);
+      }
+      if (!leftPlant) {
+        uncachedGlobals.push({
+          side: "left",
+          query: parsed.left,
+          lang: parsed.leftLang,
+          forceRefresh: forceRefreshSide === "left",
+        });
+      }
     }
     if (parsed.rightType === "global") {
-      rightPlant = getCachedGlobalMonograph(parsed.right, parsed.rightLang);
-      if (!rightPlant) uncachedGlobals.push({ side: "right", query: parsed.right, lang: parsed.rightLang });
+      if (forceRefreshSide === "right") {
+        clearCachedGlobalMonograph(parsed.right, parsed.rightLang);
+      } else {
+        rightPlant = getCachedGlobalMonograph(parsed.right, parsed.rightLang);
+        rightIsCached = Boolean(rightPlant);
+      }
+      if (!rightPlant) {
+        uncachedGlobals.push({
+          side: "right",
+          query: parsed.right,
+          lang: parsed.rightLang,
+          forceRefresh: forceRefreshSide === "right",
+        });
+      }
     }
 
     if (uncachedGlobals.length > 0) {
@@ -1034,6 +1079,7 @@ export async function renderCompareResultWorkspace(
               signal,
               onRetry,
               targetLang: item.lang,
+              forceRefresh: item.forceRefresh,
             });
             if (!res?.ok || !res.monograph) {
               return {
@@ -1065,13 +1111,27 @@ export async function renderCompareResultWorkspace(
         return;
       }
 
-      if (res.resolvedMap?.left) leftPlant = res.resolvedMap.left;
-      if (res.resolvedMap?.right) rightPlant = res.resolvedMap.right;
+      if (res.resolvedMap?.left) {
+        leftPlant = res.resolvedMap.left;
+        leftIsCached = false;
+      }
+      if (res.resolvedMap?.right) {
+        rightPlant = res.resolvedMap.right;
+        rightIsCached = false;
+      }
     }
 
     const [resolvedL, resolvedR] = await Promise.all([
-      leftPlant ? translateMonographRecord(leftPlant, parsed.leftLang) : resolveLocalSpecimen(parsed.left, parsed.leftLang),
-      rightPlant ? translateMonographRecord(rightPlant, parsed.rightLang) : resolveLocalSpecimen(parsed.right, parsed.rightLang),
+      leftPlant
+        ? (leftIsCached && leftPlant.lockedLanguage === parsed.leftLang
+            ? Promise.resolve(leftPlant)
+            : translateMonographRecord(leftPlant, parsed.leftLang))
+        : resolveLocalSpecimen(parsed.left, parsed.leftLang),
+      rightPlant
+        ? (rightIsCached && rightPlant.lockedLanguage === parsed.rightLang
+            ? Promise.resolve(rightPlant)
+            : translateMonographRecord(rightPlant, parsed.rightLang))
+        : resolveLocalSpecimen(parsed.right, parsed.rightLang),
     ]);
 
     leftPlant = resolvedL;
@@ -1093,8 +1153,33 @@ export async function renderCompareResultWorkspace(
     // Non-blocking SEO metadata update
   }
 
-  const leftSpec = { side: "left", type: parsed.leftType, lang: parsed.leftLang, query: parsed.left, plant: leftPlant };
-  const rightSpec = { side: "right", type: parsed.rightType, lang: parsed.rightLang, query: parsed.right, plant: rightPlant };
+  const leftSpec = {
+    side: "left",
+    type: parsed.leftType,
+    lang: parsed.leftLang,
+    query: parsed.left,
+    plant: leftPlant,
+    isCachedLocally: leftIsCached,
+  };
+  const rightSpec = {
+    side: "right",
+    type: parsed.rightType,
+    lang: parsed.rightLang,
+    query: parsed.right,
+    plant: rightPlant,
+    isCachedLocally: rightIsCached,
+  };
+
+  function handleRefreshSideLive(spec) {
+    clearCachedGlobalMonograph(
+      spec.query || spec.plant?.scientificName,
+      spec.lang,
+      spec.plant?.taxonIds,
+    );
+    const nextParams = new URLSearchParams(window.location.search);
+    nextParams.set("refreshSide", spec.side);
+    window.location.search = nextParams.toString();
+  }
 
   const workspace = createEl("div", "compare-result-shell");
   workspace.appendChild(buildTopHeader(parsed, leftPlant, rightPlant));
@@ -1104,8 +1189,8 @@ export async function renderCompareResultWorkspace(
   // 00: Specimen Hero Comparison
   const heroGrid = createEl("section", "compare-hero-grid");
   heroGrid.setAttribute("aria-label", "Specimen Hero Comparison");
-  heroGrid.appendChild(buildHeroCard(leftSpec, "LEFT SPECIMEN"));
-  heroGrid.appendChild(buildHeroCard(rightSpec, "RIGHT SPECIMEN"));
+  heroGrid.appendChild(buildHeroCard(leftSpec, "LEFT SPECIMEN", handleRefreshSideLive));
+  heroGrid.appendChild(buildHeroCard(rightSpec, "RIGHT SPECIMEN", handleRefreshSideLive));
   matrix.appendChild(heroGrid);
 
   // Strict site-wide/page-wide unique image registry (Max 1 normalized URL per page)

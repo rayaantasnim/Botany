@@ -576,3 +576,98 @@ export function setHighlightedContent(element, rawText, rawQuery) {
   return element;
 }
 
+export const RECENT_SEARCHES_KEY = "plantipedia_recent_searches";
+export const MAX_RECENT_SEARCHES = 5;
+
+function canUseLocalStorage() {
+  try {
+    return typeof window !== "undefined" && Boolean(window.localStorage);
+  } catch {
+    return false;
+  }
+}
+
+function normalizeRecentSearchEntry(entry) {
+  if (!entry || typeof entry !== "object") return null;
+
+  const sourceType = entry.sourceType === "global" ? "global" : "local";
+  const nameEn = String(entry.nameEn ?? entry.commonName ?? "").trim();
+  const nameBn = String(entry.nameBn ?? entry.commonNameBn ?? entry.bengaliName ?? "").trim();
+  const scientificName = String(entry.scientificName ?? "").trim();
+  const rawId = String(entry.id ?? entry.slug ?? "").trim();
+  const fallbackId = scientificName || nameEn || nameBn || "";
+  const id = (rawId || fallbackId).toLowerCase();
+  const url = String(entry.url ?? "").trim();
+
+  if (!id && !nameEn && !nameBn && !scientificName && !url) {
+    return null;
+  }
+
+  return {
+    id,
+    nameEn,
+    nameBn,
+    scientificName,
+    sourceType,
+    url,
+    timestamp: Number(entry.timestamp) || Date.now(),
+  };
+}
+
+function isSameRecentSearch(a, b) {
+  if (!a || !b) return false;
+  if (a.sourceType === b.sourceType) {
+    if (a.id && b.id && a.id === b.id) return true;
+    const sciA = String(a.scientificName || "").trim().toLowerCase();
+    const sciB = String(b.scientificName || "").trim().toLowerCase();
+    if (sciA && sciB && sciA === sciB) return true;
+  }
+  if (a.url && b.url && a.url === b.url) return true;
+  return false;
+}
+
+export function getRecentSearches() {
+  if (!canUseLocalStorage()) return [];
+  try {
+    const raw = window.localStorage.getItem(RECENT_SEARCHES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map(normalizeRecentSearchEntry)
+      .filter(Boolean)
+      .slice(0, MAX_RECENT_SEARCHES);
+  } catch {
+    return [];
+  }
+}
+
+export function recordRecentSearch(entry) {
+  const normalized = normalizeRecentSearchEntry(entry);
+  if (!normalized) return getRecentSearches();
+
+  const existing = getRecentSearches();
+  const deduplicated = existing.filter((item) => !isSameRecentSearch(item, normalized));
+  const next = [{ ...normalized, timestamp: Date.now() }, ...deduplicated].slice(
+    0,
+    MAX_RECENT_SEARCHES,
+  );
+
+  if (canUseLocalStorage()) {
+    try {
+      window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
+    } catch {
+      // Fail silently on storage quota or privacy-restricted contexts
+    }
+  }
+  return next;
+}
+
+export function clearRecentSearches() {
+  if (!canUseLocalStorage()) return;
+  try {
+    window.localStorage.removeItem(RECENT_SEARCHES_KEY);
+  } catch {
+    // Ignore storage removal errors
+  }
+}

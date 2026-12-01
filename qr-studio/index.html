@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Garden QR Tag Studio (Scheduled v4.1) — Botanical Nameplates | Plantipedia</title>
+    <title>Garden QR Tag Studio — Waterproof Botanical Nameplates | Plantipedia v3.2</title>
     <meta
       name="description"
-      content="Garden QR Tag Studio is under active maintenance and scheduled for Plantipedia Version 4.1—generating waterproof SVG and PDF botanical nameplates linked directly to 15-chapter monographs."
+      content="Design and print waterproof bilingual (EN / বাংলা) botanical QR plaques, vector SVG nameplates, high-res PNG cards, and cut-line-guided A4 batch sheets linked to Plantipedia's 50 curated 15-chapter monographs and 1,600,000+ Global Botanical Server taxa."
     />
     <meta
       name="keywords"
-      content="Garden QR Tag Studio, botanical nameplate generator, plant QR plaques, Plantipedia v4.1, herbarium signage"
+      content="Garden QR Tag Studio, botanical nameplate generator, plant QR plaques, Plantipedia v3.2, herbarium signage, A4 batch print, SVG QR tag"
     />
     <meta name="author" content="Jalees Habib, Rayaan Tasnim" />
     <meta name="robots" content="index, follow" />
@@ -18,10 +18,10 @@
     <link rel="canonical" href="./" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Plantipedia" />
-    <meta property="og:title" content="Garden QR Tag Studio (Scheduled v4.1) — Botanical Nameplates | Plantipedia" />
+    <meta property="og:title" content="Garden QR Tag Studio — Waterproof Botanical Nameplates | Plantipedia v3.2" />
     <meta
       property="og:description"
-      content="Preview Plantipedia's upcoming Version 4.1 Garden QR Tag Studio for printable arboretum plaques and bilingual botanical signage."
+      content="Compose live waterproof botanical plaques with client-side SVG QR codes, Bengali script, vector SVG/PNG download, and A4 cut-line batch printing."
     />
     <meta property="og:url" content="./" />
     <meta
@@ -30,27 +30,30 @@
     />
     <meta property="og:image:alt" content="Conservatory botanical signage specimen for Garden QR Tag Studio" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Garden QR Tag Studio (Scheduled v4.1) — Botanical Nameplates | Plantipedia" />
+    <meta name="twitter:title" content="Garden QR Tag Studio — Waterproof Botanical Nameplates | Plantipedia v3.2" />
     <meta
       name="twitter:description"
-      content="Scheduled for Plantipedia Version 4.1: botanical nameplate generator, QR placard preview, and waterproof label specs."
+      content="Design waterproof SVG/PNG botanical plaques and cut-line-guided A4 batch sheets for local and Global Botanical Server species."
     />
     <meta name="twitter:url" content="./" />
     <meta
       name="twitter:image"
       content="https://inaturalist-open-data.s3.amazonaws.com/photos/224058295/large.jpeg"
     />
-    <meta name="twitter:image:alt" content="Nursery botanical propagation flora preview for Version 4.1 QR Studio" />
+    <meta name="twitter:image:alt" content="Nursery botanical propagation flora preview for Garden QR Tag Studio" />
     <script type="application/ld+json" id="page-jsonld">
       {
         "@context": "https://schema.org",
-        "@type": "WebPage",
-        "@id": "./#webpage",
-        "name": "Garden QR Tag Studio (Scheduled v4.1) — Botanical Nameplates | Plantipedia",
+        "@type": "WebApplication",
+        "@id": "./#app",
+        "name": "Plantipedia Garden QR Tag Studio",
+        "softwareVersion": "3.2",
         "version": "3.2",
         "url": "./",
         "mainEntityOfPage": "./",
-        "description": "Upcoming Version 4.1 printable botanical nameplate and QR placard generator for Plantipedia.",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web Browser",
+        "description": "Interactive botanical nameplate and QR placard generator supporting 50 curated monographs, 1,600,000+ Global Botanical Server taxa, SVG/PNG export, and A4 batch printing.",
         "isPartOf": { "@id": "../#website" }
       }
     </script>
@@ -75,6 +78,7 @@
     <link rel="stylesheet" href="../styles/components/footer.css" />
     <link rel="stylesheet" href="../styles/pages/pages-responsive.css" />
     <link rel="stylesheet" href="../styles/print/field-sheets.css" />
+    <link rel="stylesheet" href="../styles/pages/qr-studio.css" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="../styles/tailwind/tailwind.config.js"></script>
     <script src="../styles/tailwind/load-tailwind-layers.js" defer></script>
@@ -87,140 +91,11 @@
     <header id="global-navbar" class="global-navbar"></header>
 
     <main id="app-main" class="page-main" data-page="qr-studio" tabindex="-1">
-      <section class="maintenance-section" aria-labelledby="qrStudioHeading">
-        <div class="section-container">
-          <nav class="breadcrumb-bar" aria-label="Breadcrumb">
-            <ol class="breadcrumb-list">
-              <li class="breadcrumb-item">
-                <a class="breadcrumb-link" href="../">🏡 Home</a>
-              </li>
-              <li class="breadcrumb-sep" aria-hidden="true">/</li>
-              <li class="breadcrumb-item">
-                <span class="breadcrumb-current">🏷️ Garden QR Tag Studio</span>
-              </li>
-            </ol>
-          </nav>
-
-          <article class="maintenance-card">
-            <span class="maintenance-status-pill">
-              <span class="maintenance-status-dot" aria-hidden="true"></span>
-              <span>🚧 UNDER MAINTENANCE · SCHEDULED FOR VERSION 4.1</span>
-            </span>
-            <h1 id="qrStudioHeading" class="maintenance-headline">
-              🏷️ Garden QR Tag Studio — Arboretum & Botanical Nameplate Generator
-            </h1>
-            <p class="justified-prose">
-              Scheduled for Plantipedia Version 4.1, the Garden QR Tag Studio is undergoing precision print-layout and vector barcode engineering. Botanical conservatories, school campuses, nursery managers, and home growers will compose durable EN / বাংলা specimen plaques embedding canonical repository-relative QR matrices that open full 15-chapter dossiers or live Global Botanical Server sheets directly from smartphones.
-            </p>
-
-            <div class="maintenance-hero-split">
-              <figure class="maintenance-figure">
-                <div class="maintenance-figure-media">
-                  <img
-                    src="https://inaturalist-open-data.s3.amazonaws.com/photos/605472344/original.jpg"
-                    alt="Ficus elastica conservatory specimen prepared for arboretum labeling"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <figcaption class="maintenance-figure-caption">
-                  Fig. 4.1-A — Specimen collection bed illustrating outdoor botanical plaque placement for Ficus elastica and companion conservatory trees.
-                </figcaption>
-              </figure>
-
-              <aside class="maintenance-telemetry-box" aria-label="Version 4.1 Studio Telemetry">
-                <h2 class="maintenance-telemetry-heading">Release Telemetry · Version 4.1 Studio Specs</h2>
-                <div class="maintenance-telemetry-rows">
-                  <div class="maintenance-telemetry-cell">
-                    <span class="maintenance-telemetry-key">Release Target</span>
-                    <span class="maintenance-telemetry-val">Version 4.1</span>
-                  </div>
-                  <div class="maintenance-telemetry-cell">
-                    <span class="maintenance-telemetry-key">Output Vectors</span>
-                    <span class="maintenance-telemetry-val">SVG + A4 Print PDF</span>
-                  </div>
-                  <div class="maintenance-telemetry-cell">
-                    <span class="maintenance-telemetry-key">Error Correction</span>
-                    <span class="maintenance-telemetry-val">QR Level H (30%)</span>
-                  </div>
-                  <div class="maintenance-telemetry-cell">
-                    <span class="maintenance-telemetry-key">Script Support</span>
-                    <span class="maintenance-telemetry-val">EN + বাংলা + Latin</span>
-                  </div>
-                </div>
-                <div class="maintenance-progress-wrap">
-                  <div class="maintenance-progress-label">
-                    <span>SVG & Plaque Export Layout</span>
-                    <span>56% Complete</span>
-                  </div>
-                  <div class="maintenance-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="56">
-                    <div class="maintenance-progress-fill" style="width: 56%;"></div>
-                  </div>
-                </div>
-              </aside>
-            </div>
-
-            <div class="maintenance-specs-grid">
-              <div class="maintenance-spec-card">
-                <span class="maintenance-spec-label">STUDIO MODULE 01</span>
-                <h2 class="maintenance-spec-title">Botanical Nameplate Composer</h2>
-                <p class="maintenance-spec-desc">
-                  Formats common English title, Bengali script, italicized Linnaean binomial, plant family clade, and native biogeographic origin into clean museum plaque grids with zero overlap.
-                </p>
-              </div>
-              <div class="maintenance-spec-card">
-                <span class="maintenance-spec-label">STUDIO MODULE 02</span>
-                <h2 class="maintenance-spec-title">Instant QR Placard Preview</h2>
-                <p class="maintenance-spec-desc">
-                  Generates crisp level-H error-corrected vector QR matrices bound strictly to canonical URL monograph URLs for fast smartphone scanning outdoors.
-                </p>
-              </div>
-              <div class="maintenance-spec-card">
-                <span class="maintenance-spec-label">STUDIO MODULE 03</span>
-                <h2 class="maintenance-spec-title">Waterproof Label Export Specs</h2>
-                <p class="maintenance-spec-desc">
-                  Supports A4 multi-tag laminated print sheets, 100×65mm anodized aluminum plaque SVG templates, and stake margin crop marks for campus and botanical garden installations.
-                </p>
-              </div>
-            </div>
-
-            <div class="maintenance-feature-plate">
-              <figure class="maintenance-figure">
-                <div class="maintenance-figure-media">
-                  <img
-                    src="https://static.inaturalist.org/photos/64585749/large.jpeg"
-                    alt="Coffea arabica nursery cultivation bench ready for QR barcode tagging"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <figcaption class="maintenance-figure-caption">
-                  Fig. 4.1-B — Propagated nursery stock of Coffea arabica demonstrating batch accession QR labeling across multi-cultivar greenhouse tables.
-                </figcaption>
-              </figure>
-              <div class="maintenance-feature-plate-copy">
-                <span class="maintenance-spec-label">BATCH ARBORETUM WORKFLOW</span>
-                <h2 class="maintenance-spec-title">Direct Linking Across Local & Live 1.6M+ Taxa</h2>
-                <p class="justified-prose">
-                  Educators and groundskeepers can generate QR tags directly from any My Herbarium saved list or mix curated local monographs with live Global Botanical Server taxa on a single printable A4 sheet. Monochrome high-contrast SVG templates remain crisp under UV lamination or laser engraving.
-                </p>
-              </div>
-            </div>
-
-            <div class="maintenance-actions">
-              <a class="specimen-nf-btn specimen-nf-btn--primary" href="../">
-                🏡 Return Home
-              </a>
-              <a class="specimen-nf-btn specimen-nf-btn--secondary" href="../roadmap/">
-                🚀 View Full Release Roadmap
-              </a>
-              <a class="specimen-nf-btn specimen-nf-btn--secondary" href="../plant/live/">
-                🌐 Launch Global Botanical Server
-              </a>
-            </div>
-          </article>
-        </div>
-      </section>
+      <section
+        id="mount-qr-studio"
+        data-section="qr-studio"
+        data-mount="qr-studio"
+      ></section>
     </main>
 
     <footer

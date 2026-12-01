@@ -253,7 +253,7 @@ async function fetchGoogleTranslateChunk(chunk, sourceLang, targetLang, signal) 
   )}&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(chunk)}`;
 
   const ctrl = new AbortController();
-  const timeout = setTimeout(() => ctrl.abort(), 5500);
+  const timeout = setTimeout(() => ctrl.abort(), 3500);
   const onAbort = () => ctrl.abort();
   signal?.addEventListener("abort", onAbort, { once: true });
 
@@ -292,7 +292,7 @@ async function fetchMyMemoryChunk(chunk, sourceLang, targetLang, signal) {
     )}&langpair=${encodeURIComponent(`${sourceLang}|${targetLang}`)}`;
 
     const ctrl = new AbortController();
-    const timeout = setTimeout(() => ctrl.abort(), 5500);
+    const timeout = setTimeout(() => ctrl.abort(), 3500);
     const onAbort = () => ctrl.abort();
     signal?.addEventListener("abort", onAbort, { once: true });
 

@@ -209,7 +209,7 @@ export function openComparisonSynthesisOverlay({
   }
 
   function tryCompleteSynthesis() {
-    if (cancelled || completed || !timerFinished || !workDone) return;
+    if (cancelled || completed || !workDone) return;
     completed = true;
     if (rafId) {
       cancelAnimationFrame(rafId);
@@ -232,9 +232,12 @@ export function openComparisonSynthesisOverlay({
     progressTrack.setAttribute("aria-valuenow", "100");
     pctEl.textContent = "100%";
     syncStageUi(SYNTHESIS_STAGES.length - 1, true);
-    if (typeof onComplete === "function") {
-      onComplete(workResultPayload);
-    }
+    setTimeout(() => {
+      if (cancelled) return;
+      if (typeof onComplete === "function") {
+        onComplete(workResultPayload);
+      }
+    }, 180);
   }
 
   if (typeof prepareWork === "function") {
@@ -244,12 +247,8 @@ export function openComparisonSynthesisOverlay({
         if (cancelled) return;
         workResultPayload = res || { ok: true };
         workDone = true;
-        if (workResultPayload.ok === false) {
-          timerFinished = true;
-          tryCompleteSynthesis();
-        } else {
-          tryCompleteSynthesis();
-        }
+        timerFinished = true;
+        tryCompleteSynthesis();
       })
       .catch((err) => {
         if (cancelled || err?.name === "AbortError") return;
@@ -263,6 +262,9 @@ export function openComparisonSynthesisOverlay({
         timerFinished = true;
         tryCompleteSynthesis();
       });
+  } else {
+    workDone = true;
+    timerFinished = true;
   }
 
   cancelBtn.addEventListener("click", (e) => {
@@ -275,38 +277,39 @@ export function openComparisonSynthesisOverlay({
   syncStageUi(0, false);
 
   function tick(now) {
-    if (cancelled || completed) return;
+    if (cancelled || completed || workDone) return;
     const elapsed = Math.max(0, now - startMs);
-    const rawProgress = Math.min(1, elapsed / SYNTHESIS_DURATION_MS);
-    const displayProgress = !workDone && rawProgress >= 0.96 ? 0.96 : rawProgress;
-    const pct = Math.round(displayProgress * 100);
+    const easedProgress = Math.min(0.95, 0.95 * (1 - Math.exp(-elapsed / 2400)));
+    const pct = Math.round(easedProgress * 100);
 
-    progressFill.style.width = `${(displayProgress * 100).toFixed(2)}%`;
+    progressFill.style.width = `${(easedProgress * 100).toFixed(2)}%`;
     progressTrack.setAttribute("aria-valuenow", String(pct));
     pctEl.textContent = `${pct}%`;
 
-    if (elapsed >= SYNTHESIS_DURATION_MS) {
-      timerFinished = true;
-      if (workDone) {
-        tryCompleteSynthesis();
-        return;
-      }
-      statusEl.textContent = "04 Dual-Plate Visual Verification — Finalizing translation & verified media...";
-      rafId = requestAnimationFrame(tick);
-      return;
-    }
-
     const stageIdx =
-      elapsed < 2500 ? 0 : elapsed < 5000 ? 1 : elapsed < 7500 ? 2 : 3;
+      elapsed < 1200 ? 0 : elapsed < 2600 ? 1 : elapsed < 4400 ? 2 : 3;
     syncStageUi(stageIdx, false);
     rafId = requestAnimationFrame(tick);
   }
 
-  rafId = requestAnimationFrame(tick);
-  fallbackTimerId = setTimeout(() => {
-    timerFinished = true;
+  if (workDone) {
     tryCompleteSynthesis();
-  }, SYNTHESIS_DURATION_MS + 60);
+  } else {
+    rafId = requestAnimationFrame(tick);
+    fallbackTimerId = setTimeout(() => {
+      if (cancelled || completed) return;
+      workAbortController.abort();
+      workResultPayload = workResultPayload || {
+        ok: false,
+        reason: "network",
+        failedSide: "right",
+        error: "Global Botanical Server synthesis exceeded safety timeout.",
+      };
+      workDone = true;
+      timerFinished = true;
+      tryCompleteSynthesis();
+    }, 14500);
+  }
 
   return cleanup;
 }

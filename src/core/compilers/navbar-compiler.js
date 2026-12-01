@@ -30,10 +30,12 @@ import {
   openHerbariumDrawer,
 } from "../../modules/utils/herbarium.js";
 import {
+  recordRecentSearch,
   searchSpeciesFuzzy,
   setHighlightedContent,
 } from "../../engines/search/fuzzy-matcher.js";
 import { fetchGlobalFuzzySuggestions } from "../../engines/search/global-fuzzy.js";
+import { renderRecentSearchesSection } from "../../modules/utils/templates.js";
 
 const SITE_ROOT_URL = new URL("../../../", import.meta.url);
 const PLACEHOLDER_SVG_PATH = "./assets/images/placeholder-botanical.svg";
@@ -85,7 +87,7 @@ const FALLBACK_NAVBAR_CONFIG = {
       children: [
         { id: "nav-identify", label: "🔮 Botanical Akinator", href: "./identify/", matchPaths: ["/identify/", "/identify"], badge: "v4.2 · SOON" },
         { id: "nav-compare", label: "⚖️ Split Specimen Comparator", href: "./compare/", matchPaths: ["/compare/", "/compare"] },
-        { id: "nav-qr-studio", label: "🏷️ Garden QR Tag Studio", href: "./qr-studio/", matchPaths: ["/qr-studio/", "/qr-studio"], badge: "v4.1 · SOON" },
+        { id: "nav-qr-studio", label: "🏷️ Garden QR Tag Studio", href: "./qr-studio/", matchPaths: ["/qr-studio/", "/qr-studio"] },
       ],
     },
     {
@@ -1101,15 +1103,39 @@ function bindNavbarShellInteractions(config) {
   }
 }
 
+const BENGALI_CHAR_RE = /[\u0980-\u09FF]/;
+
+function recordNavbarOptionSelection(linkEl) {
+  if (!linkEl) return;
+  recordRecentSearch({
+    id: linkEl.dataset.speciesSlug || "",
+    nameEn: linkEl.dataset.nameEn || "",
+    nameBn: linkEl.dataset.nameBn || "",
+    scientificName: linkEl.dataset.sci || "",
+    sourceType: linkEl.dataset.sourceType === "global" ? "global" : "local",
+    url: linkEl.dataset.appUrl || "",
+  });
+}
+
 function createNavGlobalServerCta(query) {
+  const cleanQuery = String(query || "").trim();
+  const appUrl = `./plant/live/?q=${encodeURIComponent(cleanQuery)}`;
   const cta = document.createElement("a");
-  cta.href = resolveSitePath(`./plant/live/?q=${encodeURIComponent(query)}`);
+  cta.href = resolveSitePath(appUrl);
   cta.className = "global-server-cta-item";
   cta.setAttribute("role", "option");
+  cta.dataset.sourceType = "global";
+  cta.dataset.speciesSlug = cleanQuery.toLowerCase();
+  if (BENGALI_CHAR_RE.test(cleanQuery)) {
+    cta.dataset.nameBn = cleanQuery;
+  } else {
+    cta.dataset.nameEn = cleanQuery;
+  }
+  cta.dataset.appUrl = appUrl;
 
   const label = document.createElement("span");
   label.className = "global-server-cta-label";
-  label.textContent = `🌐 Search Global Botanical Server for "${query}"`;
+  label.textContent = `🌐 Search Global Botanical Server for "${cleanQuery}"`;
 
   const arrow = document.createElement("span");
   arrow.className = "global-server-cta-arrow";
@@ -1123,11 +1149,17 @@ function createNavGlobalServerCta(query) {
 
 function createGlobalFuzzySuggestionNode(item, query, idx) {
   const targetQuery = item.scientificName || item.commonName;
+  const appUrl = `./plant/live/?q=${encodeURIComponent(targetQuery)}`;
   const link = document.createElement("a");
-  link.href = resolveSitePath(`./plant/live/?q=${encodeURIComponent(targetQuery)}`);
+  link.href = resolveSitePath(appUrl);
   link.className = "nav-suggestion-item is-global-fuzzy-item";
   link.setAttribute("role", "option");
   link.setAttribute("data-nav-global-idx", String(idx));
+  link.dataset.sourceType = "global";
+  link.dataset.speciesSlug = String(targetQuery || "").toLowerCase();
+  link.dataset.nameEn = item.commonName || targetQuery || "";
+  link.dataset.sci = item.scientificName || "";
+  link.dataset.appUrl = appUrl;
 
   const leftWrap = document.createElement("div");
   leftWrap.className = "nav-suggestion-left";
@@ -1208,14 +1240,22 @@ function renderNavSuggestionNodes(
   matches.forEach((entry, idx) => {
     const plant = entry?.item || entry;
     const isFuzzy = Boolean(entry?.isFuzzy);
+    const bnName = plant.commonNameBn || plant.bengaliName || "";
+    const appUrl = `./plant/?species=${encodeURIComponent(plant.slug)}`;
 
     const link = document.createElement("a");
-    link.href = resolveSitePath(`./plant/?species=${encodeURIComponent(plant.slug)}`);
+    link.href = resolveSitePath(appUrl);
     link.className = isFuzzy
       ? "nav-suggestion-item is-fuzzy-match"
       : "nav-suggestion-item";
     link.setAttribute("role", "option");
     link.setAttribute("data-nav-idx", String(idx));
+    link.dataset.sourceType = "local";
+    link.dataset.speciesSlug = plant.slug || "";
+    link.dataset.nameEn = plant.commonName || "";
+    link.dataset.nameBn = bnName;
+    link.dataset.sci = plant.scientificName || "";
+    link.dataset.appUrl = appUrl;
 
     const leftWrap = document.createElement("div");
     leftWrap.className = "nav-suggestion-left";
@@ -1230,7 +1270,6 @@ function renderNavSuggestionNodes(
     const textCol = document.createElement("div");
     const title = document.createElement("span");
     title.className = "nav-suggestion-title";
-    const bnName = plant.commonNameBn || plant.bengaliName || "";
     const titleText = bnName
       ? `${plant.commonName} (${bnName})`
       : plant.commonName;
@@ -1343,7 +1382,18 @@ function bindNavbarAutocomplete({ formId, inputId, clearId, suggestionsId, wrapS
 
     if (!q || q.length < minLength) {
       currentMatches = [];
-      hideSuggestions();
+      activeIndex = -1;
+      const shown = renderRecentSearchesSection(suggestionsEl, {
+        speciesIndex: getSpeciesIndex(),
+        itemVariant: "nav",
+        resolveHref: resolveSitePath,
+        onClear: hideSuggestions,
+        onSelect: (item) => recordRecentSearch(item),
+      });
+      if (!shown) {
+        suggestionsEl.hidden = true;
+        suggestionsEl.replaceChildren();
+      }
       return;
     }
 
@@ -1405,22 +1455,35 @@ function bindNavbarAutocomplete({ formId, inputId, clearId, suggestionsId, wrapS
     }
   };
 
-  const navigateToSpecies = (slug) => {
+  const navigateToSpecies = (plantOrSlug) => {
+    const plant =
+      typeof plantOrSlug === "object" && plantOrSlug !== null
+        ? plantOrSlug
+        : { slug: plantOrSlug };
+    const slug = String(plant.slug || "").trim();
+    const appUrl = `./plant/?species=${encodeURIComponent(slug)}`;
+    recordRecentSearch({
+      id: slug,
+      nameEn: plant.commonName || "",
+      nameBn: plant.commonNameBn || plant.bengaliName || "",
+      scientificName: plant.scientificName || "",
+      sourceType: "local",
+      url: appUrl,
+    });
     if (typeof onNavigate === "function") onNavigate();
-    window.location.href = resolveSitePath(
-      `./plant/?species=${encodeURIComponent(slug)}`,
-    );
+    window.location.href = resolveSitePath(appUrl);
   };
 
   const navigateToOption = (linkEl) => {
     if (!linkEl || !linkEl.href) return;
+    recordNavbarOptionSelection(linkEl);
     if (typeof onNavigate === "function") onNavigate();
     window.location.href = linkEl.href;
   };
 
   input.addEventListener("input", () => renderSuggestions(input.value));
   input.addEventListener("focus", () => {
-    if (input.value.trim()) renderSuggestions(input.value);
+    renderSuggestions(input.value);
   });
 
   input.addEventListener("keydown", (e) => {
@@ -1452,6 +1515,10 @@ function bindNavbarAutocomplete({ formId, inputId, clearId, suggestionsId, wrapS
   });
 
   suggestionsEl.addEventListener("click", (e) => {
+    const optionEl = e.target.closest('a[role="option"]');
+    if (optionEl) {
+      recordNavbarOptionSelection(optionEl);
+    }
     if (e.target.closest("a") && typeof onNavigate === "function") {
       onNavigate();
     }
@@ -1461,8 +1528,8 @@ function bindNavbarAutocomplete({ formId, inputId, clearId, suggestionsId, wrapS
     clearBtn.addEventListener("click", () => {
       input.value = "";
       syncInputState();
-      hideSuggestions();
       input.focus();
+      renderSuggestions("");
     });
   }
 
@@ -1476,14 +1543,21 @@ function bindNavbarAutocomplete({ formId, inputId, clearId, suggestionsId, wrapS
     const q = input.value.trim();
     const matches = searchSpeciesFuzzy(getSpeciesIndex(), q, { limit: 8 });
     if (matches.length === 1) {
-      navigateToSpecies(matches[0].item.slug);
+      navigateToSpecies(matches[0].item);
       return;
     }
     if (q) {
+      const appUrl = `./species/?q=${encodeURIComponent(q)}`;
+      recordRecentSearch({
+        id: q.toLowerCase(),
+        nameEn: BENGALI_CHAR_RE.test(q) ? "" : q,
+        nameBn: BENGALI_CHAR_RE.test(q) ? q : "",
+        scientificName: "",
+        sourceType: "global",
+        url: appUrl,
+      });
       if (typeof onNavigate === "function") onNavigate();
-      window.location.href = resolveSitePath(
-        `./species/?q=${encodeURIComponent(q)}`,
-      );
+      window.location.href = resolveSitePath(appUrl);
     }
   });
 

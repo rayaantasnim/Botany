@@ -224,12 +224,22 @@ async function runCompactSlotTelemetry({
   };
 
   try {
-    const res = await Promise.resolve().then(() =>
-      work({ signal: workController.signal, onRetry: notifyRetry }),
-    );
+    const res = await Promise.race([
+      Promise.resolve().then(() =>
+        work({ signal: workController.signal, onRetry: notifyRetry }),
+      ),
+      waitWithSignal(14000, workController.signal).then(() => {
+        workController.abort();
+        return {
+          ok: false,
+          reason: "network",
+          error: "Global Botanical Server request exceeded safety time budget.",
+        };
+      }),
+    ]);
     workFinished = true;
 
-    if (abortedByUser || workController.signal.aborted) {
+    if (abortedByUser) {
       cleanupTimers();
       return { aborted: true };
     }
@@ -240,18 +250,9 @@ async function runCompactSlotTelemetry({
       return { aborted: false, result: res };
     }
 
-    const remainingMs = Math.max(0, minFloorMs - (performance.now() - startMs));
-    if (remainingMs > 0) {
-      await waitWithSignal(remainingMs, workController.signal);
-    }
     cleanupTimers();
-
-    if (abortedByUser || workController.signal.aborted) {
-      return { aborted: true };
-    }
-
     setPct(100);
-    await waitWithSignal(140, workController.signal).catch(() => {});
+    await waitWithSignal(120, workController.signal).catch(() => {});
     if (abortedByUser || workController.signal.aborted) {
       return { aborted: true };
     }
@@ -470,22 +471,19 @@ export async function runGlobalServerTelemetry({
 
   const startMs = performance.now();
   const updateProgress = () => {
-    if (abortedByUser) return;
+    if (abortedByUser || workFinished) return;
     const elapsed = Math.max(0, performance.now() - startMs);
-    const rawPct = Math.min(100, Math.round((elapsed / TELEMETRY_DURATION_MS) * 100));
-    const displayPct = !workFinished && rawPct >= 97 ? 97 : rawPct;
+    const easedPct = Math.min(96, Math.round(96 * (1 - Math.exp(-elapsed / 2400))));
 
-    progressFill.style.width = `${displayPct}%`;
-    progressTrack.setAttribute("aria-valuenow", String(displayPct));
-    pctBadge.textContent = `${displayPct}%`;
+    progressFill.style.width = `${easedPct}%`;
+    progressTrack.setAttribute("aria-valuenow", String(easedPct));
+    pctBadge.textContent = `${easedPct}%`;
 
     const stageIdx =
-      elapsed < 2500 ? 0 : elapsed < 5000 ? 1 : elapsed < 7500 ? 2 : 3;
+      elapsed < 1200 ? 0 : elapsed < 2600 ? 1 : elapsed < 4400 ? 2 : 3;
     syncStageUi(stageIdx, false);
 
-    if (elapsed < TELEMETRY_DURATION_MS || !workFinished) {
-      rafId = requestAnimationFrame(updateProgress);
-    }
+    rafId = requestAnimationFrame(updateProgress);
   };
   rafId = requestAnimationFrame(updateProgress);
 
@@ -496,37 +494,34 @@ export async function runGlobalServerTelemetry({
   };
 
   try {
-    const workPromise = Promise.resolve()
-      .then(() => work({ signal: workController.signal, onRetry: notifyRetry }))
+    const workPromise = Promise.race([
+      Promise.resolve().then(() =>
+        work({ signal: workController.signal, onRetry: notifyRetry }),
+      ),
+      waitWithSignal(14000, timerController.signal).then(() => {
+        workController.abort();
+        return {
+          ok: false,
+          reason: "network",
+          error: "Global Botanical Server connection exceeded safety timeout.",
+        };
+      }),
+    ])
       .then((res) => {
         workFinished = true;
-        if (!abortedByUser && res && res.ok === false) {
-          timerController.abort();
-        }
+        timerController.abort();
         return res;
       })
       .catch((err) => {
         workFinished = true;
-        if (!abortedByUser && !isAbortError(err)) {
-          timerController.abort();
-        }
+        timerController.abort();
         throw err;
       });
 
-    const timerPromise = waitWithSignal(TELEMETRY_DURATION_MS, timerController.signal).catch(
-      (err) => {
-        if (abortedByUser || workController.signal.aborted) {
-          throw err;
-        }
-        // Timer cancelled early due to fast non-plant or network resolution
-        return null;
-      },
-    );
-
-    const [workResult] = await Promise.all([workPromise, timerPromise]);
+    const workResult = await workPromise;
     cleanupTimers();
 
-    if (abortedByUser || workController.signal.aborted) {
+    if (abortedByUser) {
       return { aborted: true };
     }
 
@@ -535,6 +530,7 @@ export async function runGlobalServerTelemetry({
       progressTrack.setAttribute("aria-valuenow", "100");
       pctBadge.textContent = "100%";
       syncStageUi(GLOBAL_TELEMETRY_STAGES.length - 1, true);
+      await waitWithSignal(160, workController.signal).catch(() => {});
     }
 
     return { aborted: false, result: workResult };

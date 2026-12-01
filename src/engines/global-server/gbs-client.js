@@ -19,9 +19,10 @@ import {
   resolveFuzzyGlobalTaxon,
 } from "../search/global-fuzzy.js";
 
-const RETRY_SCHEDULE_MS = [0, 1200, 2600];
-const DEFAULT_TIMEOUT_MS = 6000;
-const CACHE_STORAGE_PREFIX = "plantipedia_global_monograph_v40::";
+const RETRY_SCHEDULE_MS = [0, 800];
+const DEFAULT_TIMEOUT_MS = 3500;
+const GLOBAL_TAXA_CACHE_KEY = "plantipedia_global_taxa_cache";
+const MAX_GLOBAL_TAXA_CACHE = 50;
 const SITE_IMAGE_COUNT_KEY = "plantipedia_global_img_usage_v1";
 const MAX_SITE_WIDE_IMAGE_USES = 4;
 const MIN_MONOGRAPH_IMAGES = 6;
@@ -158,52 +159,236 @@ function recordSiteImageUsage(images) {
 
 function cacheKeyFor(query, lang = "en") {
   const cleanLang = normalizeLangCode(lang, query);
-  return `${CACHE_STORAGE_PREFIX}${cleanLang}::${normalizeGlobalQuery(query).toLowerCase()}`;
+  return `${cleanLang}::${normalizeGlobalQuery(query).toLowerCase()}`;
 }
 
-export function getCachedGlobalMonograph(query, targetLang = null) {
-  const normalized = normalizeGlobalQuery(query);
-  if (!normalized) return null;
-  const lang = normalizeLangCode(targetLang, normalized);
-  const key = cacheKeyFor(normalized, lang);
-  if (memoryCache.has(key)) {
-    return memoryCache.get(key);
-  }
+function createEmptyTaxaCacheStore() {
+  return { version: 1, order: [], entries: {} };
+}
+
+function readPersistentTaxaCacheStore() {
   try {
-    if (typeof sessionStorage !== "undefined") {
-      const raw = sessionStorage.getItem(key);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.commonName && Array.isArray(parsed.sections)) {
-          memoryCache.set(key, parsed);
-          return parsed;
-        }
+    if (typeof localStorage === "undefined") return createEmptyTaxaCacheStore();
+    const raw = localStorage.getItem(GLOBAL_TAXA_CACHE_KEY);
+    if (!raw) return createEmptyTaxaCacheStore();
+    const parsed = JSON.parse(raw);
+    if (
+      !parsed ||
+      typeof parsed !== "object" ||
+      !Array.isArray(parsed.order) ||
+      !parsed.entries ||
+      typeof parsed.entries !== "object"
+    ) {
+      return createEmptyTaxaCacheStore();
+    }
+    return {
+      version: 1,
+      order: parsed.order.filter((id) => typeof id === "string" && parsed.entries[id]),
+      entries: parsed.entries,
+    };
+  } catch {
+    return createEmptyTaxaCacheStore();
+  }
+}
+
+function evictStoreEntry(store, entryId) {
+  if (!entryId || !store?.entries) return;
+  const evicted = store.entries[entryId];
+  if (evicted && Array.isArray(evicted.aliases)) {
+    evicted.aliases.forEach((alias) => memoryCache.delete(alias));
+  }
+  delete store.entries[entryId];
+}
+
+function writePersistentTaxaCacheStore(store) {
+  try {
+    if (typeof localStorage === "undefined") return;
+    while (store.order.length > MAX_GLOBAL_TAXA_CACHE) {
+      const oldest = store.order.pop();
+      evictStoreEntry(store, oldest);
+    }
+    let attempts = 0;
+    while (attempts <= MAX_GLOBAL_TAXA_CACHE + 1) {
+      attempts += 1;
+      try {
+        localStorage.setItem(GLOBAL_TAXA_CACHE_KEY, JSON.stringify(store));
+        return;
+      } catch (err) {
+        const isQuota =
+          err?.name === "QuotaExceededError" ||
+          err?.code === 22 ||
+          err?.code === 1014;
+        if (!isQuota || store.order.length === 0) return;
+        const evictedId = store.order.pop();
+        evictStoreEntry(store, evictedId);
       }
     }
   } catch {
-    // Ignore storage quota or restricted context errors
+    // Non-blocking storage safety
+  }
+}
+
+function buildMonographAliases(query, monograph, lang) {
+  const aliasSet = new Set();
+  const addTextAlias = (val) => {
+    const clean = normalizeGlobalQuery(val).toLowerCase();
+    if (clean) aliasSet.add(`${lang}::${clean}`);
+  };
+  addTextAlias(query);
+  addTextAlias(monograph?.query);
+  addTextAlias(monograph?.scientificName);
+  addTextAlias(monograph?.commonName);
+
+  const tids = monograph?.taxonIds || {};
+  if (tids.gbifUsageKey) aliasSet.add(`${lang}::id::gbif:${String(tids.gbifUsageKey).toLowerCase()}`);
+  if (tids.inatTaxonId) aliasSet.add(`${lang}::id::inat:${String(tids.inatTaxonId).toLowerCase()}`);
+  if (tids.wikidataId) aliasSet.add(`${lang}::id::wd:${String(tids.wikidataId).toLowerCase()}`);
+  if (tids.eolPageId) aliasSet.add(`${lang}::id::eol:${String(tids.eolPageId).toLowerCase()}`);
+  if (tids.otolOttId) aliasSet.add(`${lang}::id::otol:${String(tids.otolOttId).toLowerCase()}`);
+  if (monograph?.specimenId) {
+    aliasSet.add(`${lang}::id::spec:${String(monograph.specimenId).toLowerCase()}`);
+  }
+  return Array.from(aliasSet);
+}
+
+function findMatchingStoreEntryId(store, lookupKeys, anyLangText = "") {
+  for (const id of store.order) {
+    const entry = store.entries[id];
+    if (!entry || !entry.monograph) continue;
+    const aliases = Array.isArray(entry.aliases) ? entry.aliases : [];
+    if (lookupKeys.some((k) => aliases.includes(k))) {
+      return id;
+    }
+  }
+  if (anyLangText) {
+    for (const id of store.order) {
+      const entry = store.entries[id];
+      const m = entry?.monograph;
+      if (!m) continue;
+      if (
+        normalizeGlobalQuery(m.scientificName).toLowerCase() === anyLangText ||
+        normalizeGlobalQuery(m.query).toLowerCase() === anyLangText
+      ) {
+        return id;
+      }
+    }
   }
   return null;
 }
 
-export function setCachedGlobalMonograph(query, monograph, targetLang = null) {
-  if (!monograph || !query) return;
+export function getCachedGlobalMonograph(query, targetLang = null, taxonIds = null) {
   const normalized = normalizeGlobalQuery(query);
-  const lang = normalizeLangCode(targetLang || monograph.lockedLanguage, normalized);
-  const key = cacheKeyFor(normalized, lang);
-  memoryCache.set(key, monograph);
-  if (
-    monograph.query &&
-    normalizeGlobalQuery(monograph.query).toLowerCase() !== normalized.toLowerCase()
-  ) {
-    memoryCache.set(cacheKeyFor(monograph.query, lang), monograph);
-  }
-  try {
-    if (typeof sessionStorage !== "undefined") {
-      sessionStorage.setItem(key, JSON.stringify(monograph));
+  if (!normalized && !taxonIds) return null;
+  const lang = normalizeLangCode(targetLang, normalized || "en");
+  const cleanLower = normalized.toLowerCase();
+
+  const lookupKeys = [];
+  if (cleanLower) lookupKeys.push(`${lang}::${cleanLower}`);
+  if (taxonIds?.gbifUsageKey) lookupKeys.push(`${lang}::id::gbif:${String(taxonIds.gbifUsageKey).toLowerCase()}`);
+  if (taxonIds?.inatTaxonId) lookupKeys.push(`${lang}::id::inat:${String(taxonIds.inatTaxonId).toLowerCase()}`);
+  if (taxonIds?.wikidataId) lookupKeys.push(`${lang}::id::wd:${String(taxonIds.wikidataId).toLowerCase()}`);
+  if (taxonIds?.eolPageId) lookupKeys.push(`${lang}::id::eol:${String(taxonIds.eolPageId).toLowerCase()}`);
+  if (taxonIds?.otolOttId) lookupKeys.push(`${lang}::id::otol:${String(taxonIds.otolOttId).toLowerCase()}`);
+
+  const store = readPersistentTaxaCacheStore();
+  const matchedId = findMatchingStoreEntryId(store, lookupKeys);
+
+  for (const k of lookupKeys) {
+    if (memoryCache.has(k)) {
+      if (matchedId && store.entries[matchedId]) {
+        store.order = [matchedId, ...store.order.filter((id) => id !== matchedId)];
+        store.entries[matchedId].updatedAt = Date.now();
+        writePersistentTaxaCacheStore(store);
+      }
+      return memoryCache.get(k);
     }
-  } catch {
-    // Ignore storage quota errors
+  }
+
+  if (!matchedId) return null;
+
+  const entry = store.entries[matchedId];
+  const parsed = entry?.monograph;
+  if (!parsed || !parsed.commonName || !Array.isArray(parsed.sections)) {
+    return null;
+  }
+
+  // LRU promotion: move matched entry to index 0
+  store.order = [matchedId, ...store.order.filter((id) => id !== matchedId)];
+  entry.updatedAt = Date.now();
+  writePersistentTaxaCacheStore(store);
+
+  (entry.aliases || lookupKeys).forEach((alias) => memoryCache.set(alias, parsed));
+  return parsed;
+}
+
+export function hasCachedGlobalTaxon(query, targetLang = null) {
+  const normalized = normalizeGlobalQuery(query).toLowerCase();
+  if (!normalized) return false;
+  const explicitKey = targetLang ? `${normalizeLangCode(targetLang, normalized)}::${normalized}` : "";
+  if (explicitKey && memoryCache.has(explicitKey)) return true;
+  if (!targetLang && (memoryCache.has(`en::${normalized}`) || memoryCache.has(`bn::${normalized}`))) {
+    return true;
+  }
+  const store = readPersistentTaxaCacheStore();
+  const keys = explicitKey ? [explicitKey] : [`en::${normalized}`, `bn::${normalized}`];
+  return Boolean(findMatchingStoreEntryId(store, keys, targetLang ? "" : normalized));
+}
+
+export function setCachedGlobalMonograph(query, monograph, targetLang = null) {
+  if (!monograph || (!query && !monograph.scientificName)) return;
+  const normalized = normalizeGlobalQuery(query || monograph.scientificName);
+  const lang = normalizeLangCode(targetLang || monograph.lockedLanguage, normalized);
+  const canonicalSeed = normalizeGlobalQuery(
+    monograph.scientificName || monograph.query || normalized,
+  ).toLowerCase();
+  const entryId = cacheKeyFor(canonicalSeed, lang);
+  const aliases = buildMonographAliases(normalized, monograph, lang);
+
+  aliases.forEach((alias) => memoryCache.set(alias, monograph));
+
+  const store = readPersistentTaxaCacheStore();
+  // Remove any stale duplicate entry ID matching same aliases
+  const existingDuplicate = findMatchingStoreEntryId(store, aliases);
+  const mergedAliases = existingDuplicate && store.entries[existingDuplicate]
+    ? Array.from(new Set([...(store.entries[existingDuplicate].aliases || []), ...aliases]))
+    : aliases;
+  if (existingDuplicate && existingDuplicate !== entryId) {
+    delete store.entries[existingDuplicate];
+  }
+
+  store.order = [
+    entryId,
+    ...store.order.filter((id) => id !== entryId && id !== existingDuplicate),
+  ];
+  store.entries[entryId] = {
+    id: entryId,
+    aliases: mergedAliases,
+    updatedAt: Date.now(),
+    monograph,
+  };
+  writePersistentTaxaCacheStore(store);
+}
+
+export function clearCachedGlobalMonograph(query, targetLang = null, taxonIds = null) {
+  const normalized = normalizeGlobalQuery(query);
+  const lang = normalizeLangCode(targetLang, normalized || "en");
+  const cleanLower = normalized.toLowerCase();
+  const lookupKeys = [];
+  if (cleanLower) lookupKeys.push(`${lang}::${cleanLower}`);
+  if (taxonIds?.gbifUsageKey) lookupKeys.push(`${lang}::id::gbif:${String(taxonIds.gbifUsageKey).toLowerCase()}`);
+  if (taxonIds?.inatTaxonId) lookupKeys.push(`${lang}::id::inat:${String(taxonIds.inatTaxonId).toLowerCase()}`);
+  if (taxonIds?.wikidataId) lookupKeys.push(`${lang}::id::wd:${String(taxonIds.wikidataId).toLowerCase()}`);
+
+  lookupKeys.forEach((k) => memoryCache.delete(k));
+
+  const store = readPersistentTaxaCacheStore();
+  const matchedId = findMatchingStoreEntryId(store, lookupKeys, !targetLang ? cleanLower : "");
+  if (matchedId) {
+    const entry = store.entries[matchedId];
+    (entry?.aliases || []).forEach((alias) => memoryCache.delete(alias));
+    delete store.entries[matchedId];
+    store.order = store.order.filter((id) => id !== matchedId);
+    writePersistentTaxaCacheStore(store);
   }
 }
 
@@ -261,6 +446,57 @@ export async function fetchJsonWithSignal(url, signal, timeoutMs = DEFAULT_TIMEO
     }
     if (err.name === "AbortError") {
       const netErr = new Error("Global Botanical Server request timed out.");
+      netErr.isNetworkError = true;
+      throw netErr;
+    }
+    if (err instanceof TypeError || err.isNetworkError) {
+      err.isNetworkError = true;
+    }
+    throw err;
+  } finally {
+    clearTimeout(timeoutId);
+    if (signal) signal.removeEventListener("abort", onParentAbort);
+  }
+}
+
+export async function fetchJsonPostWithSignal(
+  url,
+  bodyPayload,
+  signal,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+) {
+  const controller = new AbortController();
+  const onParentAbort = () => controller.abort();
+  if (signal) {
+    if (signal.aborted) {
+      throw new DOMException("Aborted", "AbortError");
+    }
+    signal.addEventListener("abort", onParentAbort, { once: true });
+  }
+
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      mode: "cors",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(bodyPayload),
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      const err = new Error(`HTTP ${response.status}`);
+      err.status = response.status;
+      err.isNetworkError =
+        response.status >= 500 || response.status === 429 || response.status === 408;
+      throw err;
+    }
+    return await response.json();
+  } catch (err) {
+    if (signal?.aborted) {
+      throw new DOMException("Aborted", "AbortError");
+    }
+    if (err.name === "AbortError") {
+      const netErr = new Error("Global Botanical Server POST request timed out.");
       netErr.isNetworkError = true;
       throw netErr;
     }
@@ -870,12 +1106,12 @@ async function fetchEolData(binomial, commonName, signal) {
   if (!q || q.length < 3) return null;
   try {
     const searchUrl = `https://eol.org/api/search/1.0.json?q=${encodeURIComponent(q)}&exact=true&page=1`;
-    const searchJson = await fetchJsonWithSignal(searchUrl, signal, 4500);
+    const searchJson = await fetchJsonWithSignal(searchUrl, signal, DEFAULT_TIMEOUT_MS);
     const hitId = searchJson?.results?.[0]?.id;
     if (!hitId) return null;
 
     const pageUrl = `https://eol.org/api/pages/1.0/${encodeURIComponent(String(hitId))}.json?details=true&images_per_page=8&texts_per_page=5&common_names=true&taxonomy=true`;
-    const pageJson = await fetchJsonWithSignal(pageUrl, signal, 4800);
+    const pageJson = await fetchJsonWithSignal(pageUrl, signal, DEFAULT_TIMEOUT_MS);
     const tc = pageJson?.taxonConcept || pageJson;
     if (!tc) return null;
 
@@ -933,33 +1169,32 @@ async function fetchEolData(binomial, commonName, signal) {
 async function fetchOpenTreeOfLife(binomial, signal) {
   const q = normalizeGlobalQuery(binomial);
   if (!q || q.length < 3 || hasBengaliScript(q)) return null;
-  const controller = new AbortController();
-  const onParentAbort = () => controller.abort();
-  signal?.addEventListener("abort", onParentAbort, { once: true });
-  const timer = setTimeout(() => controller.abort(), 4500);
 
   try {
-    const tnrsRes = await fetch("https://api.opentreeoflife.org/v3/tnrs/match_names", {
-      method: "POST",
-      mode: "cors",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ names: [q], context_name: "Land plants" }),
-      signal: controller.signal,
-    });
-    if (!tnrsRes.ok) return null;
-    const tnrsJson = await tnrsRes.json();
+    const tnrsJson = await fetchJsonPostWithSignal(
+      "https://api.opentreeoflife.org/v3/tnrs/match_names",
+      { names: [q], context_name: "Land plants" },
+      signal,
+      DEFAULT_TIMEOUT_MS,
+    );
     const match = tnrsJson?.results?.[0]?.matches?.[0];
     const ottId = match?.taxon?.ott_id;
     if (!ottId) return null;
 
-    const infoRes = await fetch("https://api.opentreeoflife.org/v3/taxonomy/taxon_info", {
-      method: "POST",
-      mode: "cors",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ ott_id: ottId, include_lineage: true, include_children: false }),
-      signal: controller.signal,
-    });
-    if (!infoRes.ok) {
+    let infoJson = null;
+    try {
+      infoJson = await fetchJsonPostWithSignal(
+        "https://api.opentreeoflife.org/v3/taxonomy/taxon_info",
+        { ott_id: ottId, include_lineage: true, include_children: false },
+        signal,
+        DEFAULT_TIMEOUT_MS,
+      );
+    } catch (infoErr) {
+      if (isAbortError(infoErr) && signal?.aborted) throw infoErr;
+      infoJson = null;
+    }
+
+    if (!infoJson) {
       return {
         ottId,
         uniqueName: match.taxon.unique_name || q,
@@ -967,7 +1202,7 @@ async function fetchOpenTreeOfLife(binomial, signal) {
         lineage: [],
       };
     }
-    const infoJson = await infoRes.json();
+
     return {
       ottId,
       uniqueName: infoJson.unique_name || match.taxon.unique_name || q,
@@ -979,9 +1214,6 @@ async function fetchOpenTreeOfLife(binomial, signal) {
   } catch (err) {
     if (isAbortError(err) && signal?.aborted) throw err;
     return null;
-  } finally {
-    clearTimeout(timer);
-    signal?.removeEventListener("abort", onParentAbort);
   }
 }
 
@@ -1473,6 +1705,13 @@ async function resolveSingleTitle({
   if (!monograph) {
     return { status: "non_plant", monograph: null };
   }
+  monograph.taxonIds = {
+    ...(gbifData?.usageKey ? { gbifUsageKey: String(gbifData.usageKey) } : {}),
+    ...(inatTaxon?.id ? { inatTaxonId: String(inatTaxon.id) } : {}),
+    ...(wikidataInfo?.wikidataId ? { wikidataId: String(wikidataInfo.wikidataId) } : {}),
+    ...(eolData?.pageId ? { eolPageId: String(eolData.pageId) } : {}),
+    ...(otolData?.ottId ? { otolOttId: String(otolData.ottId) } : {}),
+  };
   recordSiteImageUsage([monograph.heroImage, ...(monograph.sections || []).flatMap((s) => s.images || [])]);
   return { status: "ok", monograph };
 }
@@ -1613,16 +1852,20 @@ async function queryGlobalSourcesOnce(query, preferredLang, signal) {
 }
 
 export async function fetchFromGlobalBotanicalServer(query, options = {}) {
-  const { signal, onRetry, targetLang = null } = options;
+  const { signal, onRetry, targetLang = null, forceRefresh = false } = options;
   const cleanQuery = normalizeGlobalQuery(query);
   if (!cleanQuery || cleanQuery.length < 2) {
     return { ok: false, reason: "invalid" };
   }
 
   const lockedLang = normalizeLangCode(targetLang, cleanQuery);
-  const cached = getCachedGlobalMonograph(cleanQuery, lockedLang);
-  if (cached) {
-    return { ok: true, monograph: cached, fromCache: true };
+  if (!forceRefresh) {
+    const cached = getCachedGlobalMonograph(cleanQuery, lockedLang);
+    if (cached) {
+      return { ok: true, monograph: cached, fromCache: true };
+    }
+  } else {
+    clearCachedGlobalMonograph(cleanQuery, lockedLang);
   }
 
   const startTime = Date.now();
@@ -1661,7 +1904,7 @@ export async function fetchFromGlobalBotanicalServer(query, options = {}) {
         const fuzzyResolved = await resolveFuzzyGlobalTaxon(cleanQuery, {
           signal,
           lang: lockedLang,
-          timeoutMs: 4000,
+          timeoutMs: DEFAULT_TIMEOUT_MS,
         }).catch((fErr) => {
           if (isAbortError(fErr) && signal?.aborted) throw fErr;
           return null;
