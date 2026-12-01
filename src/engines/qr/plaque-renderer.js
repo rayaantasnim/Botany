@@ -15,7 +15,6 @@ export const PLAQUE_PRESETS = Object.freeze({
   portrait: {
     id: "portrait",
     label: "Garden Stake Plaque (Portrait)",
-    labelBn: "বাগানের স্টেক ফলক (লম্বালম্বি)",
     dimensionsLabel: "65 × 100 mm",
     svgWidth: 390,
     svgHeight: 600,
@@ -24,7 +23,6 @@ export const PLAQUE_PRESETS = Object.freeze({
   compact: {
     id: "compact",
     label: "Herbarium Specimen Label (Compact)",
-    labelBn: "হার্বেরিয়াম নমুনা লেবেল (কম্প্যাক্ট)",
     dimensionsLabel: "95 × 58 mm",
     svgWidth: 570,
     svgHeight: 348,
@@ -33,7 +31,6 @@ export const PLAQUE_PRESETS = Object.freeze({
   landscape: {
     id: "landscape",
     label: "Arboretum Display Board (Landscape)",
-    labelBn: "আর্বোরেটাম ডিসপ্লে বোর্ড (আড়াআড়ি)",
     dimensionsLabel: "135 × 82 mm",
     svgWidth: 810,
     svgHeight: 492,
@@ -45,12 +42,10 @@ export const PLAQUE_THEMES = Object.freeze({
   dark: {
     id: "dark",
     label: "Signature Emerald Dark",
-    labelBn: "সিগনেচার এমারেল্ড ডার্ক",
   },
   light: {
     id: "light",
     label: "High-Contrast Field White",
-    labelBn: "হাই-কনট্রাস্ট ফিল্ড হোয়াইট",
   },
 });
 
@@ -269,12 +264,8 @@ export function createPlaqueDomElement(specimen, options, { isPrintBatch = false
 
   if (showFamily && specimen?.family) {
     const famRow = el("p", "qr-plaque-family");
-    const famKey = el("span", "qr-plaque-meta-key", "FAMILY · গোত্র");
-    const famVal = el(
-      "span",
-      "qr-plaque-meta-val",
-      specimen.familyBn ? `${specimen.family} (${specimen.familyBn})` : specimen.family,
-    );
+    const famKey = el("span", "qr-plaque-meta-key", "FAMILY");
+    const famVal = el("span", "qr-plaque-meta-val", specimen.family);
     famRow.appendChild(famKey);
     famRow.appendChild(famVal);
     identity.appendChild(famRow);
@@ -304,7 +295,7 @@ export function createPlaqueDomElement(specimen, options, { isPrintBatch = false
   const scanPrompt = el(
     "span",
     "qr-plaque-scan-caption",
-    preset === "compact" ? "SCAN MONOGRAPH" : "SCAN FOR MONOGRAPH · স্ক্যান করুন",
+    preset === "compact" ? "SCAN MONOGRAPH" : "SCAN FOR MONOGRAPH",
   );
   const urlSlugEl = el("span", "qr-plaque-url-hint", shortPath);
   urlSlugEl.title = targetUrl;
@@ -386,12 +377,7 @@ export function buildPlaqueSvgMarkup(specimen, options) {
   const commonName = String(specimen?.commonName || "Unknown Taxon");
   const commonNameBn = showBengali ? String(specimen?.commonNameBn || "").trim() : "";
   const scientificName = String(specimen?.scientificName || "Plantae sp.");
-  const familyText =
-    showFamily && specimen?.family
-      ? specimen.familyBn
-        ? `${specimen.family} (${specimen.familyBn})`
-        : specimen.family
-      : "";
+  const familyText = showFamily && specimen?.family ? String(specimen.family) : "";
   const biomeText = String(
     specimen?.nativeBiome || specimen?.nativeOrigin || specimen?.category || "Botanical Taxon",
   );
@@ -599,7 +585,7 @@ export function buildPlaqueSvgMarkup(specimen, options) {
 
     let famSvg = "";
     if (familyText) {
-      famSvg = `<text x="38" y="${curY + 6}" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="600" fill="${palette.inkSecondary}">${escapeXml(wrapTextLines(`FAMILY · গোত্র: ${familyText}`, 50, 1)[0] || "")}</text>`;
+      famSvg = `<text x="38" y="${curY + 6}" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="600" fill="${palette.inkSecondary}">${escapeXml(wrapTextLines(`FAMILY: ${familyText}`, 50, 1)[0] || "")}</text>`;
       curY += 28;
     }
 
@@ -636,7 +622,7 @@ export function buildPlaqueSvgMarkup(specimen, options) {
         <path d="${pathData}" fill="#022c22"/>
       </g>
       <text x="${qrX + qrSize / 2}" y="${qrY + qrSize + 24}" text-anchor="middle" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="11.5" font-weight="700" fill="${palette.inkAccent}">Scan for 15-Chapter Monograph</text>
-      <text x="${qrX + qrSize / 2}" y="${qrY + qrSize + 44}" text-anchor="middle" font-family="${bnFont}" font-size="11" font-weight="500" fill="${palette.inkGold}">পূর্ণ বিবরণ দেখতে স্ক্যান করুন</text>
+      <text x="${qrX + qrSize / 2}" y="${qrY + qrSize + 44}" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="500" fill="${palette.inkSecondary}">Plantipedia Field Taxon Record</text>
       <line x1="38" y1="${footerY - 16}" x2="${W - 38}" y2="${footerY - 16}" stroke="${palette.borderSubtle}" stroke-width="1"/>
       <text x="38" y="${footerY + 2}" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="${palette.inkAccent}">PLANTIPEDIA VERIFIED ARCHIVE</text>
       <text x="${W - 38}" y="${footerY + 2}" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" fill="${palette.inkSecondary}">${escapeXml(wrapTextLines(shortPath, 48, 1)[0] || "")}</text>

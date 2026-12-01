@@ -145,7 +145,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   const heroHeader = createEl("header", "qr-studio-hero glass-panel qr-studio-chrome");
   const heroText = createEl("div", "qr-studio-hero-copy");
   heroText.appendChild(
-    createEl("span", "section-eyebrow", "ARBORETUM & HERBARIUM LABELING WORKSPACE · বাগান কিউআর স্টুডিও"),
+    createEl("span", "section-eyebrow", "ARBORETUM & HERBARIUM LABELING WORKSPACE"),
   );
   const heroTitle = createEl("h1", "qr-studio-title", "🏷️ Garden QR Tag Studio");
   heroText.appendChild(heroTitle);
@@ -153,7 +153,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
     createEl(
       "p",
       "qr-studio-subtitle",
-      "Compose waterproof bilingual (EN / বাংলা) botanical nameplates linked directly to Plantipedia's 50 curated 15-chapter monographs or 1,600,000+ Global Botanical Server taxa. Export crisp vector SVG, 3× high-resolution PNG, or print cut-line-guided A4 batch sheets.",
+      "Compose waterproof botanical nameplates linked directly to Plantipedia's 50 curated 15-chapter monographs or 1,600,000+ Global Botanical Server taxa. Export crisp vector SVG, 3× high-resolution PNG, or print cut-line-guided A4 batch sheets.",
     ),
   );
   heroHeader.appendChild(heroText);
@@ -176,7 +176,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   selectorCard.setAttribute("aria-label", "Dual-Source Specimen Selector");
 
   const selectorHead = createEl("div", "qr-panel-header");
-  selectorHead.appendChild(createEl("span", "qr-panel-step", "01 · SPECIMEN SOURCE · উদ্ভিদ নির্বাচন"));
+  selectorHead.appendChild(createEl("span", "qr-panel-step", "01 · SPECIMEN SOURCE"));
   selectorHead.appendChild(createEl("h2", "qr-panel-title", "Dual-Source Specimen Selector"));
   selectorCard.appendChild(selectorHead);
 
@@ -188,7 +188,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   searchInput.type = "text";
   searchInput.id = "qr-specimen-search";
   searchInput.className = "qr-search-input";
-  searchInput.placeholder = "Search 50 curated or 1.6M+ global taxa (EN / বাংলা / Latin)...";
+  searchInput.placeholder = "Search 50 curated or 1.6M+ global taxa (Common name or Latin binomial)...";
   searchInput.autocomplete = "off";
   searchInput.spellcheck = false;
   searchInput.setAttribute("role", "combobox");
@@ -239,7 +239,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   const curatedLabel = createEl(
     "label",
     "qr-quick-pick-label",
-    "Curated Archive (0 Species) · তালিকা থেকে বাছাই",
+    "Curated Archive (0 Species)",
   );
   curatedLabel.setAttribute("for", "qr-curated-select");
   curatedLabelWrap.appendChild(curatedLabel);
@@ -272,7 +272,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   const customCard = createEl("section", "qr-studio-panel glass-panel");
   customCard.setAttribute("aria-label", "Plaque Customization Controls");
   const customHead = createEl("div", "qr-panel-header");
-  customHead.appendChild(createEl("span", "qr-panel-step", "02 · PLAQUE DESIGN · ফলকের নকশা"));
+  customHead.appendChild(createEl("span", "qr-panel-step", "02 · PLAQUE DESIGN"));
   customHead.appendChild(createEl("h2", "qr-panel-title", "Size, Theme & Field Controls"));
   customCard.appendChild(customHead);
 
@@ -287,7 +287,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
     btn.type = "button";
     btn.dataset.preset = p.id;
     btn.appendChild(createEl("span", "qr-preset-name", p.label));
-    btn.appendChild(createEl("span", "qr-preset-dims", `${p.dimensionsLabel} · ${p.labelBn}`));
+    btn.appendChild(createEl("span", "qr-preset-dims", p.dimensionsLabel));
     btn.addEventListener("click", () => {
       studioState.preset = p.id;
       syncControlStates();
@@ -360,7 +360,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
 
   const bnSwitch = buildToggleSwitch(
     "qr-toggle-bengali",
-    "Show Bengali Script (বাংলা নাম)",
+    "Show Bengali Name",
     studioState.showBengali,
     (val) => {
       studioState.showBengali = val;
@@ -370,7 +370,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   );
   const famSwitch = buildToggleSwitch(
     "qr-toggle-family",
-    "Show Family Clade (Family · গোত্র)",
+    "Show Family Clade",
     studioState.showFamily,
     (val) => {
       studioState.showFamily = val;
@@ -425,7 +425,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   queueCard.setAttribute("aria-label", "A4 Batch Print Queue");
   const queueHead = createEl("div", "qr-panel-header qr-queue-header-row");
   const queueHeadLeft = createEl("div");
-  queueHeadLeft.appendChild(createEl("span", "qr-panel-step", "03 · A4 PRINT SHEET · ব্যাচ প্রিন্ট"));
+  queueHeadLeft.appendChild(createEl("span", "qr-panel-step", "03 · A4 PRINT SHEET"));
   const queueTitle = createEl("h2", "qr-panel-title", "Batch Queue (0 / 12)");
   queueHeadLeft.appendChild(queueTitle);
   queueHead.appendChild(queueHeadLeft);
@@ -469,7 +469,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
 
   const previewTopBar = createEl("div", "qr-preview-topbar");
   const previewTitleWrap = createEl("div");
-  previewTitleWrap.appendChild(createEl("span", "qr-panel-step", "LIVE WATERPROOF PREVIEW · সরাসরি প্রিভিউ"));
+  previewTitleWrap.appendChild(createEl("span", "qr-panel-step", "LIVE WATERPROOF PREVIEW"));
   const previewPresetReadout = createEl("h2", "qr-panel-title", PLAQUE_PRESETS.portrait.label);
   previewTitleWrap.appendChild(previewPresetReadout);
   previewTopBar.appendChild(previewTitleWrap);
@@ -628,7 +628,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
 
   function populateCuratedSelect() {
     curatedSelect.replaceChildren();
-    curatedLabel.textContent = `Curated Archive (${list.length} Species) · তালিকা থেকে বাছাই`;
+    curatedLabel.textContent = `Curated Archive (${list.length} Species)`;
 
     const globalOpt = document.createElement("option");
     globalOpt.value = "";
@@ -642,9 +642,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
     list.forEach((sp) => {
       const opt = document.createElement("option");
       opt.value = sp.slug.toLowerCase();
-      opt.textContent = sp.commonNameBn
-        ? `${sp.commonName} (${sp.commonNameBn}) — ${sp.scientificName}`
-        : `${sp.commonName} — ${sp.scientificName}`;
+      opt.textContent = `${sp.commonName} — ${sp.scientificName}`;
       curatedSelect.appendChild(opt);
     });
 
@@ -741,7 +739,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
     const titleLine = createEl(
       "div",
       "qr-active-name",
-      sp.commonNameBn ? `${sp.commonName} (${sp.commonNameBn})` : sp.commonName,
+      sp.commonName,
     );
     text.appendChild(titleLine);
 
@@ -819,7 +817,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
       const name = createEl(
         "span",
         "qr-queue-item-name",
-        item.commonNameBn ? `${item.commonName} · ${item.commonNameBn}` : item.commonName,
+        item.commonName,
       );
       const sub = createEl(
         "span",
@@ -910,7 +908,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
     const record = buildLocalSpecimenRecord(sp);
     record.customNote = studioState.customNote;
     studioState.activeSpecimen = record;
-    searchInput.value = sp.commonNameBn ? `${sp.commonName} (${sp.commonNameBn})` : sp.commonName;
+    searchInput.value = sp.commonName;
     clearBtn.hidden = false;
     syncControlStates();
     renderActiveSummary();
@@ -987,7 +985,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
     const query = normalizeGlobalQuery(rawQuery ?? searchInput.value);
     if (query.length < 2) {
       selectorNotice.textContent =
-        "Please enter at least 2 characters (English, বাংলা, or Latin binomial) to query the Global Botanical Server.";
+        "Please enter at least 2 characters (Common name or Latin binomial) to query the Global Botanical Server.";
       selectorNotice.hidden = false;
       return;
     }
@@ -1067,7 +1065,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
         createEl(
           "div",
           "qr-autocomplete-catalog-header",
-          `All ${currentMatches.length} Curated Species · সম্পূর্ণ উদ্ভিদ তালিকা`,
+          `All ${currentMatches.length} Curated Species`,
         ),
       );
     }
@@ -1097,8 +1095,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
 
         const textCol = createEl("div", "qr-autocomplete-text");
         const titleRow = createEl("div", "qr-option-title-row");
-        const bnName = sp.commonNameBn || "";
-        const displayLabel = bnName ? `${sp.commonName} (${bnName})` : sp.commonName;
+        const displayLabel = sp.commonName;
         const commonEl = createEl("span", "qr-option-common");
         setHighlightedContent(commonEl, displayLabel, trimmed);
         titleRow.appendChild(commonEl);
