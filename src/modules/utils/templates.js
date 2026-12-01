@@ -201,12 +201,13 @@ export function buildImageElement(
   fallbackLabel,
   { eager = false } = {},
 ) {
-  const safeSrc = sanitizeUrl(
-    rawUrl,
+  const fallbackAsset = resolveRootPath(
+    "./assets/images/placeholder-botanical.svg",
     "./assets/images/placeholder-botanical.svg",
   );
+  const safeSrc = sanitizeUrl(rawUrl, fallbackAsset);
   const img = document.createElement("img");
-  img.src = safeSrc;
+  img.className = "is-botanical-img";
   img.alt = altText ?? "";
   img.loading = eager ? "eager" : "lazy";
   img.decoding = "async";
@@ -217,6 +218,27 @@ export function buildImageElement(
   if (fallbackLabel) {
     img.setAttribute("data-fallback-label", fallbackLabel);
   }
+
+  const markLoaded = () => {
+    img.classList.add("is-loaded");
+  };
+  img.addEventListener("load", markLoaded, { once: true });
+  img.addEventListener("error", () => {
+    if (img.dataset.fallbackApplied === "true") {
+      markLoaded();
+      return;
+    }
+    img.dataset.fallbackApplied = "true";
+    img.classList.add("is-fallback-plate");
+    img.src = fallbackAsset;
+    markLoaded();
+  });
+
+  img.src = safeSrc;
+  if (img.complete && img.naturalWidth > 0) {
+    markLoaded();
+  }
+
   return img;
 }
 

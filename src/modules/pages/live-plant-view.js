@@ -158,7 +158,9 @@ export async function renderLiveMonographView(mountEl, { pageData, speciesIndex,
   if (!mountEl || !pageData) return;
 
   const params = new URLSearchParams(window.location.search);
-  const rawQuery = normalizeGlobalQuery(params.get("q") || params.get("species") || "");
+  const rawQuery = normalizeGlobalQuery(
+    params.get("q") || params.get("taxon") || params.get("species") || "",
+  );
   const preferredLang = normalizeLangCode(params.get("lang"), rawQuery);
   const isEmbed =
     params.get("embed") === "true" ||

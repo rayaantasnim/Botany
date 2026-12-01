@@ -26,6 +26,10 @@ import {
   createTelemetryStatsGrid,
   extractPlantTelemetryStats,
 } from "../../core/telemetry/telemetry-stats.js";
+import {
+  createPlaqueDomElement,
+  exportPlaquePng,
+} from "../../engines/qr/plaque-renderer.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -620,6 +624,169 @@ function buildSpecimenPlateFigure(plant, plateCfg = {}) {
   return figure;
 }
 
+function createLineagePillsStrip(plant, ov = {}) {
+  const lineage = plant.lineage || {};
+  const entries = [
+    { rank: "Kingdom", val: lineage.kingdom || ov.kingdom || "Plantae", italic: false },
+    ...(ov.order || lineage.order
+      ? [{ rank: "Order", val: ov.order || lineage.order, italic: false }]
+      : []),
+    ...(ov.family || plant.family || lineage.family
+      ? [{ rank: "Family", val: ov.family || plant.family || lineage.family, italic: false }]
+      : []),
+    ...(ov.genus || lineage.genus
+      ? [{ rank: "Genus", val: ov.genus || lineage.genus, italic: true }]
+      : []),
+  ];
+  if (entries.length === 0) return null;
+
+  const strip = createEl("div", "monograph-lineage-pills");
+  strip.setAttribute("aria-label", "Taxonomic lineage");
+  entries.forEach((item) => {
+    const pill = createEl("span", "lineage-pill");
+    pill.appendChild(createEl("span", "lineage-pill-rank", item.rank));
+    pill.appendChild(
+      createEl(
+        "span",
+        `lineage-pill-name${item.italic ? " is-italic" : ""}`,
+        item.val,
+      ),
+    );
+    strip.appendChild(pill);
+  });
+  return strip;
+}
+
+function renderMonographQrPlaqueSection(plant, isGlobalLive) {
+  const ov = plant.overview || {};
+  const canonicalUrl = window.location.href;
+  const specimen = {
+    sourceType: isGlobalLive ? "global" : "local",
+    slug: plant.slug || "",
+    query: plant.query || plant.scientificName || plant.commonName || "",
+    lang: plant.lockedLanguage || "en",
+    commonName: plant.commonName || plant.scientificName || "Botanical Specimen",
+    commonNameBn: plant.commonNameBn || "",
+    scientificName: plant.scientificName || "",
+    family: ov.family || plant.family || "",
+    nativeBiome:
+      ov.nativeOrigin ||
+      ov.biomeGuild ||
+      plant.category ||
+      (isGlobalLive ? "Global Flora Index" : "Botanical Monograph"),
+    targetUrl: canonicalUrl,
+  };
+
+  let showBengali = Boolean(specimen.commonNameBn);
+
+  const section = createEl("section", "monograph-qr-plaque-section");
+  section.id = "monograph-qr-plaque";
+  section.setAttribute("aria-label", "Printable Botanical Field QR Plaque");
+
+  const infoCol = createEl("div", "monograph-qr-info-col");
+  infoCol.appendChild(
+    createEl("span", "section-eyebrow", "FIELD SIGNAGE & ARCHIVAL QR"),
+  );
+  infoCol.appendChild(
+    createEl("h2", "monograph-qr-heading", "Botanical Field QR Plaque"),
+  );
+  infoCol.appendChild(
+    createEl(
+      "p",
+      "monograph-qr-copy",
+      "Ready-to-print specimen nameplate linked directly to this monograph URL. Download a high-resolution 3× PNG badge or print a clean garden tag without exporting the full 15-chapter dossier.",
+    ),
+  );
+
+  const urlBox = createEl("div", "monograph-qr-url-box");
+  urlBox.appendChild(createEl("span", "monograph-qr-url-label", "Encoded Specimen URL"));
+  urlBox.appendChild(createEl("code", "monograph-qr-url-code", canonicalUrl));
+  infoCol.appendChild(urlBox);
+
+  if (specimen.commonNameBn) {
+    const toggleRow = createEl("label", "monograph-qr-toggle");
+    toggleRow.setAttribute("for", "monograph-qr-toggle-bn");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.id = "monograph-qr-toggle-bn";
+    checkbox.className = "monograph-qr-toggle-input";
+    checkbox.checked = showBengali;
+    checkbox.addEventListener("change", () => {
+      showBengali = checkbox.checked;
+      refreshPlaquePreview();
+    });
+    toggleRow.appendChild(checkbox);
+    toggleRow.appendChild(createEl("span", "monograph-qr-toggle-track"));
+    toggleRow.appendChild(createEl("span", "monograph-qr-toggle-label", "Show Bengali Name"));
+    infoCol.appendChild(toggleRow);
+  }
+
+  const actionsRow = createEl("div", "monograph-qr-actions");
+  const downloadBtn = createEl(
+    "button",
+    "monograph-qr-btn monograph-qr-btn--primary",
+    "Download Tag (PNG)",
+  );
+  downloadBtn.type = "button";
+  downloadBtn.addEventListener("click", async () => {
+    if (downloadBtn.disabled) return;
+    downloadBtn.disabled = true;
+    downloadBtn.textContent = "Rendering PNG…";
+    try {
+      await exportPlaquePng(specimen, getOptions());
+    } finally {
+      downloadBtn.disabled = false;
+      downloadBtn.textContent = "Download Tag (PNG)";
+    }
+  });
+
+  const printPlaqueBtn = createEl(
+    "button",
+    "monograph-qr-btn monograph-qr-btn--secondary",
+    "Print Plaque",
+  );
+  printPlaqueBtn.type = "button";
+  printPlaqueBtn.addEventListener("click", () => {
+    document.body.classList.add("is-printing-plaque");
+    const cleanup = () => {
+      document.body.classList.remove("is-printing-plaque");
+    };
+    window.addEventListener("afterprint", cleanup, { once: true });
+    requestAnimationFrame(() => {
+      window.print();
+      setTimeout(cleanup, 1200);
+    });
+  });
+
+  actionsRow.appendChild(downloadBtn);
+  actionsRow.appendChild(printPlaqueBtn);
+  infoCol.appendChild(actionsRow);
+
+  const previewCol = createEl("div", "monograph-qr-preview-col");
+  const plaqueCardWrap = createEl("div", "monograph-qr-plaque-card");
+  previewCol.appendChild(plaqueCardWrap);
+
+  function getOptions() {
+    return {
+      preset: "compact",
+      theme: "dark",
+      showBengali,
+      showFamily: true,
+      showCustomNote: false,
+      customNote: "",
+    };
+  }
+
+  function refreshPlaquePreview() {
+    plaqueCardWrap.replaceChildren(createPlaqueDomElement(specimen, getOptions()));
+  }
+
+  refreshPlaquePreview();
+  section.appendChild(infoCol);
+  section.appendChild(previewCol);
+  return section;
+}
+
 export function renderPlantMonograph(
   mountEl,
   {
@@ -857,6 +1024,11 @@ export function renderPlantMonograph(
   actionBar.appendChild(printBtn);
   titleBlock.appendChild(actionBar);
 
+  const lineageStrip = createLineagePillsStrip(plant, ov);
+  if (lineageStrip) {
+    titleBlock.appendChild(lineageStrip);
+  }
+
   const leadEl = createEl("p", "overview-lead-summary", plant.leadOverview);
   leadEl.dataset.secNum = "00";
   titleBlock.appendChild(leadEl);
@@ -1020,6 +1192,11 @@ export function renderPlantMonograph(
       ),
     );
     detailContainer.appendChild(pagerNav);
+  }
+
+  // 7. Embedded Botanical Field QR Plaque (bottom of /plant/ & /plant/live/)
+  if (!isEmbed) {
+    detailContainer.appendChild(renderMonographQrPlaqueSection(plant, isGlobalLive));
   }
 
   mountEl.replaceChildren(detailContainer);

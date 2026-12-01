@@ -128,13 +128,13 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   breadcrumbNav.setAttribute("aria-label", "Breadcrumb");
   const breadcrumbOl = createEl("ol", "breadcrumb-list");
   const liHome = createEl("li", "breadcrumb-item");
-  const homeA = createEl("a", "breadcrumb-link", "🏡 Home");
+  const homeA = createEl("a", "breadcrumb-link", "Home");
   homeA.href = resolveRootPath("./");
   liHome.appendChild(homeA);
   const liSep = createEl("li", "breadcrumb-sep", "/");
   liSep.setAttribute("aria-hidden", "true");
   const liCurr = createEl("li", "breadcrumb-item");
-  liCurr.appendChild(createEl("span", "breadcrumb-current", "🏷️ Garden QR Tag Studio"));
+  liCurr.appendChild(createEl("span", "breadcrumb-current", "Garden QR Tag Studio"));
   breadcrumbOl.appendChild(liHome);
   breadcrumbOl.appendChild(liSep);
   breadcrumbOl.appendChild(liCurr);
@@ -147,7 +147,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   heroText.appendChild(
     createEl("span", "section-eyebrow", "ARBORETUM & HERBARIUM LABELING WORKSPACE"),
   );
-  const heroTitle = createEl("h1", "qr-studio-title", "🏷️ Garden QR Tag Studio");
+  const heroTitle = createEl("h1", "qr-studio-title", "Garden QR Tag Studio");
   heroText.appendChild(heroTitle);
   heroText.appendChild(
     createEl(
@@ -159,7 +159,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   heroHeader.appendChild(heroText);
 
   const heroMetaBadges = createEl("div", "qr-studio-hero-badges");
-  heroMetaBadges.appendChild(createEl("span", "qr-hero-pill", "QR Level H / M · UTF-8"));
+  heroMetaBadges.appendChild(createEl("span", "qr-hero-pill", "QR ECC Level H / M · UTF-8"));
   heroMetaBadges.appendChild(createEl("span", "qr-hero-pill", "3 Plaque Presets · SVG & 3× PNG"));
   heroMetaBadges.appendChild(createEl("span", "qr-hero-pill", "A4 Batch Cut-Line Grid (Max 12)"));
   heroHeader.appendChild(heroMetaBadges);
@@ -181,6 +181,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   selectorCard.appendChild(selectorHead);
 
   const searchWrap = createEl("div", "qr-search-wrap");
+  const searchRow = createEl("div", "qr-search-row");
   const inputBox = createEl("div", "qr-search-input-box");
   inputBox.appendChild(createSearchIconSvg(17, "qr-search-icon"));
 
@@ -188,7 +189,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   searchInput.type = "text";
   searchInput.id = "qr-specimen-search";
   searchInput.className = "qr-search-input";
-  searchInput.placeholder = "Search 50 curated or 1.6M+ global taxa (Common name or Latin binomial)...";
+  searchInput.placeholder = "Search 50 curated or 1.6M+ global taxa (Common or Latin binomial)...";
   searchInput.autocomplete = "off";
   searchInput.spellcheck = false;
   searchInput.setAttribute("role", "combobox");
@@ -197,14 +198,28 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   searchInput.setAttribute("aria-controls", "qr-autocomplete-menu");
   searchInput.setAttribute("aria-label", "Search plant specimen for QR plaque");
 
-  const clearBtn = createEl("button", "qr-search-clear-btn", "✕");
+  const clearBtn = createEl("button", "qr-search-clear-btn", "×");
   clearBtn.type = "button";
   clearBtn.setAttribute("aria-label", "Clear specimen search");
   clearBtn.hidden = true;
 
   inputBox.appendChild(searchInput);
   inputBox.appendChild(clearBtn);
-  searchWrap.appendChild(inputBox);
+
+  const globalQueryBtn = createEl("button", "qr-global-query-btn", "Query Global Server");
+  globalQueryBtn.type = "button";
+  globalQueryBtn.id = "qr-global-search-submit";
+  globalQueryBtn.setAttribute(
+    "aria-label",
+    "Search worldwide taxa from the Global Botanical Server",
+  );
+  globalQueryBtn.addEventListener("click", () => {
+    triggerGlobalSpecimenFetch(searchInput.value);
+  });
+
+  searchRow.appendChild(inputBox);
+  searchRow.appendChild(globalQueryBtn);
+  searchWrap.appendChild(searchRow);
 
   const menu = createEl("div", "qr-autocomplete-menu");
   menu.id = "qr-autocomplete-menu";
@@ -448,7 +463,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   const batchPrintBtn = createEl(
     "button",
     "qr-action-btn qr-action-btn--primary qr-batch-print-btn",
-    "🖨️ Print A4 Batch Sheet",
+    "Print A4 Batch Sheet",
   );
   batchPrintBtn.type = "button";
   batchPrintBtn.addEventListener("click", () => {
@@ -507,7 +522,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   const downloadSvgBtn = createEl(
     "button",
     "qr-action-btn qr-action-btn--emerald",
-    "⬇️ Download SVG",
+    "Download SVG",
   );
   downloadSvgBtn.type = "button";
   downloadSvgBtn.addEventListener("click", () => {
@@ -523,14 +538,14 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
   const downloadPngBtn = createEl(
     "button",
     "qr-action-btn qr-action-btn--secondary",
-    "🖼️ Download High-Res PNG",
+    "Download PNG",
   );
   downloadPngBtn.type = "button";
   downloadPngBtn.addEventListener("click", async () => {
     if (!studioState.activeSpecimen || studioState.isExportingPng) return;
     studioState.isExportingPng = true;
     downloadPngBtn.disabled = true;
-    downloadPngBtn.textContent = "Rendering 3× PNG…";
+    downloadPngBtn.textContent = "Rendering PNG…";
     try {
       await exportPlaquePng(studioState.activeSpecimen, getPlaqueOptions());
       showStatus("High-resolution 3× PNG nameplate downloaded.");
@@ -539,14 +554,14 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
     } finally {
       studioState.isExportingPng = false;
       downloadPngBtn.disabled = false;
-      downloadPngBtn.textContent = "🖼️ Download High-Res PNG";
+      downloadPngBtn.textContent = "Download PNG";
     }
   });
 
   const printSingleOrBatchBtn = createEl(
     "button",
     "qr-action-btn qr-action-btn--gold",
-    "🖨️ Print A4 Sheet",
+    "Print A4 Sheet",
   );
   printSingleOrBatchBtn.type = "button";
   printSingleOrBatchBtn.addEventListener("click", () => {
@@ -634,7 +649,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
     globalOpt.value = "";
     globalOpt.textContent =
       studioState.activeSpecimen?.sourceType === "global"
-        ? `🌐 Active: ${studioState.activeSpecimen.commonName} (Global Server) — switch to curated…`
+        ? `Active: ${studioState.activeSpecimen.commonName} (Global Server) — switch to curated…`
         : "Select any curated monograph from catalog…";
     globalOpt.disabled = true;
     curatedSelect.appendChild(globalOpt);
@@ -652,7 +667,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
       const loadHerbBtn = createEl(
         "button",
         "qr-quick-chip is-herbarium-chip",
-        `🔖 Load Herbarium (${savedSlugs.length})`,
+        `Load Herbarium (${savedSlugs.length})`,
       );
       loadHerbBtn.type = "button";
       loadHerbBtn.addEventListener("click", () => {
@@ -731,7 +746,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
       createEl(
         "span",
         sp.sourceType === "global" ? "compare-badge compare-badge--global" : "compare-badge compare-badge--curated",
-        sp.sourceType === "global" ? "🌐 GLOBAL BOTANICAL SERVER" : "📚 CURATED MONOGRAPH",
+        sp.sourceType === "global" ? "GLOBAL BOTANICAL SERVER" : "CURATED MONOGRAPH",
       ),
     );
     text.appendChild(badgeRow);
@@ -801,12 +816,12 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
           "No tags queued yet. Select any local or global specimen above and click “+ Add to Batch Queue” (up to 12 tags per A4 print job). Printing with an empty queue outputs the active preview tag.",
         ),
       );
-      batchPrintBtn.textContent = "🖨️ Print Active Tag on A4";
+      batchPrintBtn.textContent = "Print Active Tag on A4";
       renderActiveSummary();
       return;
     }
 
-    batchPrintBtn.textContent = `🖨️ Print A4 Batch Sheet (${count} Tag${count > 1 ? "s" : ""})`;
+    batchPrintBtn.textContent = `Print A4 Batch Sheet (${count} Tag${count > 1 ? "s" : ""})`;
 
     studioState.batchQueue.forEach((item, idx) => {
       const row = createEl("div", "qr-queue-item");
@@ -1131,7 +1146,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
           gBtn.type = "button";
           gBtn.setAttribute("role", "option");
 
-          const gIcon = createEl("span", "nav-suggestion-global-icon", "🌐");
+          const gIcon = createEl("span", "nav-suggestion-global-icon", "G");
           gIcon.setAttribute("aria-hidden", "true");
           gBtn.appendChild(gIcon);
 
@@ -1161,7 +1176,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
         });
       } else if (isCheckingGlobal) {
         listBox.appendChild(
-          createEl("div", "nav-suggestion-global-loading", "🌐 Querying Global Flora Index fuzzy taxa..."),
+          createEl("div", "nav-suggestion-global-loading", "Querying Global Flora Index fuzzy taxa..."),
         );
       }
     }
@@ -1193,7 +1208,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
     populateAutocomplete(trimmed, [], shouldFetchGlobal);
 
     if (trimmed.length >= 2) {
-      globalFetchBtn.textContent = `🌐 Fetch from Global Botanical Server · "${trimmed}"`;
+      globalFetchBtn.textContent = `Query Global Botanical Server · "${trimmed}"`;
       globalFooter.hidden = false;
     } else {
       globalFooter.hidden = true;
@@ -1298,7 +1313,7 @@ export function renderQrStudio(mountEl, { speciesIndex = [] } = {}) {
 
   const params = new URLSearchParams(window.location.search);
   const paramSlug = String(params.get("species") || params.get("id") || "").trim().toLowerCase();
-  const paramGlobalQ = normalizeGlobalQuery(params.get("q") || "");
+  const paramGlobalQ = normalizeGlobalQuery(params.get("q") || params.get("taxon") || "");
 
   syncControlStates();
   renderActiveSummary();

@@ -499,3 +499,70 @@
     border: 1px solid #cbd5e1 !important;
   }
 }
+
+/* ================= ISOLATED MONOGRAPH BOTANICAL QR PLAQUE PRINT ================= */
+@media print {
+  .monograph-qr-plaque-section {
+    display: none !important;
+  }
+
+  body.is-printing-plaque .detail-container > :not(.monograph-qr-plaque-section),
+  body.is-printing-plaque .monograph-qr-info-col {
+    display: none !important;
+  }
+
+  body.is-printing-plaque .monograph-qr-plaque-section {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 16mm 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background: #ffffff !important;
+  }
+
+  body.is-printing-plaque .monograph-qr-preview-col,
+  body.is-printing-plaque .monograph-qr-plaque-card {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+  }
+
+  body.is-printing-plaque .qr-plaque,
+  body.is-printing-plaque .qr-plaque * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.is-printing-plaque .qr-plaque--dark {
+    background: #04140c !important;
+    color: #f3f7f4 !important;
+    border: 1.5pt solid #34d399 !important;
+  }
+
+  body.is-printing-plaque .qr-plaque--dark .qr-plaque-common {
+    color: #f3f7f4 !important;
+  }
+
+  body.is-printing-plaque .qr-plaque--dark .qr-plaque-bengali {
+    color: #fbbf24 !important;
+  }
+
+  body.is-printing-plaque .qr-plaque--dark .qr-plaque-scientific,
+  body.is-printing-plaque .qr-plaque--dark .qr-plaque-biome-badge,
+  body.is-printing-plaque .qr-plaque--dark .qr-plaque-brand-accent,
+  body.is-printing-plaque .qr-plaque--dark .qr-plaque-scan-caption,
+  body.is-printing-plaque .qr-plaque--dark .qr-plaque-meta-key {
+    color: #6ee7b7 !important;
+  }
+
+  body.is-printing-plaque .qr-plaque--dark .qr-plaque-meta-val,
+  body.is-printing-plaque .qr-plaque--dark .qr-plaque-url-hint {
+    color: #b8ccc0 !important;
+  }
+
+  body.is-printing-plaque .qr-plaque-qr-frame {
+    background: #ffffff !important;
+    border: 1.5pt solid #34d399 !important;
+  }
+}

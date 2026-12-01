@@ -55,6 +55,9 @@ export const PLAQUE_THEMES = Object.freeze({
  */
 export function buildSpecimenQrUrl(specimen) {
   if (!specimen) return new URL("./species/", SITE_ROOT_URL).href;
+  if (specimen.targetUrl) {
+    return String(specimen.targetUrl);
+  }
   if (specimen.sourceType === "global") {
     const q = String(specimen.query || specimen.scientificName || specimen.commonName || "").trim();
     const lang = specimen.lang === "bn" ? "bn" : "en";
@@ -71,6 +74,15 @@ export function buildSpecimenQrUrl(specimen) {
 
 export function buildSpecimenShortPath(specimen) {
   if (!specimen) return "plant/?id=mango";
+  if (specimen.targetUrl) {
+    try {
+      const parsed = new URL(specimen.targetUrl);
+      const compact = `${parsed.pathname.replace(/^\/+/, "")}${parsed.search}`;
+      return compact || "plant/";
+    } catch {
+      // Fallback to canonical builder below
+    }
+  }
   if (specimen.sourceType === "global") {
     const q = String(specimen.query || specimen.scientificName || specimen.commonName || "").trim();
     return `plant/live/?q=${q}`;
